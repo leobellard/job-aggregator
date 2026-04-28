@@ -1,0 +1,96 @@
+<<<<<<< HEAD
+EUPL © Union européenne, 2007, 2016
+
+Cette Licence publique de l’Union européenne («EUPL») s’applique aux «Œuvres» (telles que définies ci-après) qui sont fournies selon les termes de la présente Licence. Toute utilisation de l'Œuvre autre que celle autorisée par la présente Licence est interdite (dans la mesure où une telle utilisation est soumise à un droit du titulaire de droits sur l'Œuvre).
+
+L’Œuvre est fournie sous les termes de la présente Licence dès lors que le Concédant (tel que défini ci-après) a placé la mention suivante immédiatement après la mention du droit d’auteur de l’Œuvre:
+«Sous licence EUPL»
+ou a exprimé par tout autre moyen sa volonté de concéder une licence sous l’EUPL.
+
+1. Définitions
+Dans la présente Licence, les termes suivants ont la signification suivante:
+— «Licence»: la présente Licence.
+— «Œuvre originale»: le logiciel ou l'œuvre, y compris son code source, qui est mis à disposition sous la présente Licence.
+— «Œuvres dérivées»: les œuvres ou logiciels qui peuvent être créés par le Licencié, sur la base de l'Œuvre originale ou de ses modifications.
+— «Œuvre»: l’Œuvre originale et/ou ses Œuvres dérivées.
+— «Code Source»: la forme de l'Œuvre la plus appropriée pour qu'un être humain puisse la modifier.
+— «Exécutable»: toute forme de l’Œuvre qui a été compilée ou qui est destinée à être exécutée par un ordinateur en tant que programme.
+— «Concédant»: la personne physique ou morale qui fournit l’Œuvre sous la présente Licence.
+— «Licencié»: toute personne physique ou morale qui utilise l'Œuvre sous les termes de la Licence.
+
+2. Étendue des droits concédés par la Licence
+Le Concédant concède par la présente au Licencié une licence mondiale, libre de redevance, non exclusive et pouvant faire l'objet de sous-licences, pour la durée de protection des droits d'auteur sur l'Œuvre originale, afin de:
+— utiliser l'Œuvre en toutes circonstances et pour tous usages;
+— reproduire l'Œuvre;
+— modifier l'Œuvre et créer des Œuvres dérivées basées sur l'Œuvre;
+— communiquer au public, y compris le droit de mettre l'Œuvre à disposition ou de l'exposer au public, ou de distribuer l'Œuvre ou des copies de celle-ci;
+— prêter et louer l'Œuvre ou des copies de celle-ci;
+— sous-concéder les droits sur l'Œuvre ou des copies de celle-ci.
+
+3. Communication du Code Source
+Le Concédant fournit l’Œuvre sous forme de Code Source ou sous forme d’Exécutable. Si l’Œuvre est fournie sous forme d’Exécutable, le Concédant fournit une copie du Code Source de l’Œuvre lisible par machine pour chaque copie de l’Œuvre qu’il distribue, ou indique, par une mention suivant la mention de copyright de l’Œuvre, un endroit où le Code Source est facilement et gratuitement accessible.
+
+4. Limitations du droit d'auteur
+Rien dans la présente Licence n’a pour objet de restreindre les exceptions ou limitations au contrôle exclusif des titulaires de droits d’auteur ou les privilèges d’utilisation équitable («fair use/fair dealing») ou d’autres exceptions prévues par la loi.
+
+5. Obligations du Licencié
+L’exercice des droits concédés ci-dessus est soumis à plusieurs restrictions et obligations:
+
+Attribution: le Licencié doit conserver intactes toutes les mentions de droits d'auteur.
+Mention de la Licence: le Licencié doit joindre une copie de la présente Licence ou son adresse URL à chaque copie de l’Œuvre qu’il distribue ou communique.
+Effet «Copyleft»: Si le Licencié distribue ou communique des copies d’Œuvres dérivées, ces copies devront être proposées sous la présente Licence ou sous une version ultérieure de cette Licence, sauf si l'Œuvre dérivée est une «Œuvre combinée» avec un logiciel sous licence compatible (voir article 5, paragraphe suivant).
+Compatibilité: Si le Licencié développe une Œuvre dérivée basée sur l'Œuvre et sur un autre logiciel sous licence compatible, l'Œuvre dérivée peut être distribuée sous les termes de cette licence compatible (comme la GPL, MPL, Creative Commons, etc.).
+
+6. Garantie
+L’Œuvre est un travail en cours, qui est continuellement amélioré par de nombreux contributeurs. Elle n’est pas achevée et peut donc contenir des défauts ou des «bogues». Pour cette raison, l’Œuvre est fournie en l’état et sans garantie d'aucune sorte.
+
+7. Exclusion de responsabilité
+Sauf en cas de dommage corporel ou de faute intentionnelle, le Concédant ne sera en aucun cas responsable de tout dommage, direct ou indirect, matériel ou immatériel, de quelque nature que ce soit, découlant de la Licence ou de l’utilisation de l’Œuvre.
+
+8. Juridiction compétente
+Tout litige résultant de l’interprétation de la présente Licence sera porté devant la juridiction désignée par le Concédant ou, à défaut, devant la Cour de justice de l’Union européenne.
+
+9. Droit applicable
+La présente Licence est régie par le droit de l’État membre de l’Union européenne où le Concédant a son siège ou sa résidence principale.
+
+---
+Additional terms for Aggregator (2026):
+
+This license applies only to the following components of the Aggregator project:
+- Frontend application (web interface)
+- UI components and design system
+- Public API endpoints
+- Utility and helper tools
+
+Excluded from this license and remain fully proprietary:
+- Matching and ranking algorithms
+- AI systems, scoring and recommendation engines
+- User database and job listings database
+- Admin dashboards and internal tools
+- All backend services not explicitly listed above
+
+No part of the excluded components may be copied, reproduced, reverse engineered, or reused without explicit written authorization from Aggregator (société en formation).
+---
+=======
+MIT License
+
+Copyright (c) 2026 Job Aggregator
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+>>>>>>> 760193bbe06fe6b95ffd3f9ca8acc3f999cd7b4d
