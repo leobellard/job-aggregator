@@ -1,4 +1,3 @@
-# ✅ Étape 1 : Build
 FROM node:20-alpine AS builder
 WORKDIR /app
 
@@ -8,7 +7,6 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# ✅ Étape 2 : Production
 FROM node:20-alpine AS runner
 WORKDIR /app
 
@@ -25,6 +23,6 @@ USER appuser
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s \
-  CMD wget -qO- http://localhost:3000/health || exit 1
+    CMD wget -qO- http://localhost:3000/health || exit 1
 
 CMD ["node", "server.js"]
