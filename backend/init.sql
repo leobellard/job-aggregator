@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS `board` (
     int AUTOINCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     title VARCHAR(255) NOT NULL,
-    color VARCHAR(255) NOT NULL,
+    color VARCHAR(255) NOT NULL DEFAULT '#cfcfcf',
     created_at VARCHAR(255) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES `users` (id) ON DELETE CASCADE /*effet cascade qui fera en sorte que si une ligne parent référencée est supp beh les enfants sont void (toutes ligne)*/
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
