@@ -1,36 +1,35 @@
 ---------------------USER-----------------------------------
 CREATE TABLE IF NOT EXISTS users (
-    id SERIAL AUTO_INCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     firstname VARCHAR(255) NOT NULL,
     lastname VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     city VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+);
 
 
 CREATE TABLE IF NOT EXISTS user_profiles (
-    users_id INT PRIMARY KEY,
+    user_id INT PRIMARY KEY,
     age INT,
-    stack TEXT,
-    FOREIGN KEY (users_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
 
 
 CREATE TABLE IF NOT EXISTS skills (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     name VARCHAR(255) UNIQUE NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+);
 
 
 CREATE TABLE IF NOT EXISTS user_skills (
-    users_id INT,
+    user_id INT,
     skill_id INT,
-    PRIMARY KEY (users_id, skill_id),
-    FOREIGN KEY (users_id) REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, skill_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (skill_id) REFERENCES skills(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+);
 ---------------------USER-----------------------------------
 
 
@@ -39,9 +38,9 @@ CREATE TABLE IF NOT EXISTS user_skills (
 
 ---------------------PROFESSIONS-----------------------------------
 CREATE TABLE IF NOT EXISTS professions (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL
+);
 ---------------------PROFESSIONS-----------------------------------
 
 
@@ -50,9 +49,9 @@ CREATE TABLE IF NOT EXISTS professions (
 
 ---------------------COMPANIES-----------------------------------
 CREATE TABLE IF NOT EXISTS companies (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL
-)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+);
 ---------------------COMPANIES-----------------------------------
 
 
@@ -61,9 +60,9 @@ CREATE TABLE IF NOT EXISTS companies (
 
 ---------------------CITY-----------------------------------
 CREATE TABLE IF NOT EXISTS cities (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL
+);
 ---------------------CITY-----------------------------------
 
 
@@ -72,21 +71,21 @@ CREATE TABLE IF NOT EXISTS cities (
 
 ---------------------OFFERS-----------------------------------
 CREATE TABLE IF NOT EXISTS offers (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     description TEXT,
-    company_id VARCHAR(255) NOT NULL,
-    location VARCHAR(255) NOT NULL,
+    company_id INT NOT NULL,
+    city_id INT,
+    profession_id INT,
     contract_type VARCHAR(255) NOT NULL,
     experiences VARCHAR(255) NOT NULL,
     salary_min INT,
     salary_max INT,
-    city_id INT,
-    profession_id INT,
-    FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE CASCADE,
-    FOREIGN KEY (profession_id) REFERENCES professions(id) ON DELETE CASCADE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+    FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE SET NULL,
+    FOREIGN KEY (profession_id) REFERENCES professions(id) ON DELETE SET NULL
+);
 ---------------------OFFERS-----------------------------------
 
 
@@ -108,16 +107,16 @@ CREATE TYPE application_status AS ENUM (
 
 
 ---------------------APPLICATION CV-----------------------------------
-CREATE TABLE IF NOT EXISTS application_cv (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
-    users_id INT NOT NULL,
-    offers_id INT NOT NULL,
+CREATE TABLE IF NOT EXISTS applications (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    offer_id INT NOT NULL,
     status application_status DEFAULT 'saved',
     applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (users_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (offers_id) REFERENCES offers(id) ON DELETE CASCADE,
-    UNIQUE (users_id, offers_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE,
+    UNIQUE (user_id, offer_id)
+);
 ---------------------APPLICATION CV-----------------------------------
 
 
@@ -126,9 +125,9 @@ CREATE TABLE IF NOT EXISTS application_cv (
 
 ---------------------TECHNOLOGIES langages-----------------------------------
 CREATE TABLE IF NOT EXISTS technologies (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL
+);
 ---------------------TECHNOLOGIES langages-----------------------------------
 
 
@@ -137,12 +136,12 @@ CREATE TABLE IF NOT EXISTS technologies (
 
 ---------------------TECHNOLOGIES OFFERS-----------------------------------
 CREATE TABLE IF NOT EXISTS offers_technologies (
-    technologies_id INT,
-    offers_id INT,
-    PRIMARY KEY (technologies_id, offers_id),
-    FOREIGN KEY (technologies_id) REFERENCES technologies(id) ON DELETE CASCADE,
-    FOREIGN KEY (offers_id) REFERENCES offers(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    technology_id INT,
+    offer_id INT,
+    PRIMARY KEY (technology_id, offer_id),
+    FOREIGN KEY (technology_id) REFERENCES technologies(id) ON DELETE CASCADE,
+    FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE
+);
 ---------------------TECHNOLOGIES OFFERS-----------------------------------
 
 
@@ -150,14 +149,14 @@ CREATE TABLE IF NOT EXISTS offers_technologies (
 
 
 ---------------------BOARD-----------------------------------
-CREATE TABLE IF NOT EXISTS `board` (
-    id SERIAL AUTOINCREMENT PRIMARY KEY,
-    users_id INT NOT NULL,
+CREATE TABLE IF NOT EXISTS board (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
     title VARCHAR(255) NOT NULL,
-    color VARCHAR(255) NOT NULL DEFAULT '#cfcfcf',
-    created_at VARCHAR(255) NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES `users` (id) ON DELETE CASCADE /*effet cascade qui fera en sorte que si une ligne parent référencée est supp beh les enfants sont void (toutes ligne)*/
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    color VARCHAR(50) DEFAULT '#cfcfcf',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE /*effet cascade qui fera en sorte que si une ligne parent référencée est supp beh les enfants sont void (toutes ligne)*/
+);
 ---------------------BOARD----------------------------------
 
 
@@ -167,11 +166,11 @@ CREATE TABLE IF NOT EXISTS `board` (
 ---------------------BOARD-OFFERS----------------------------------
 CREATE TABLE IF NOT EXISTS board_offers (
     board_id INT,
-    offers_id INT,
-    PRIMARY KEY (board_id, offers_id),
+    offer_id INT,
+    PRIMARY KEY (board_id, offer_id),
     FOREIGN KEY (board_id) REFERENCES board(id) ON DELETE CASCADE,
-    FOREIGN KEY (offers_id) REFERENCES offers(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE
+);
 ---------------------BOARD-OFFERS----------------------------------
 
 
@@ -181,12 +180,12 @@ CREATE TABLE IF NOT EXISTS board_offers (
 ---------------------BOT-----------------------------------
 CREATE TABLE IF NOT EXISTS chatbot_messages (
     id SERIAL PRIMARY KEY,
-    users_id INT,
+    user_id INT,
     message TEXT,
     is_bot BOOLEAN,
     firstname VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
 ---------------------BOT-----------------------------------
 
