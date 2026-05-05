@@ -13,6 +13,8 @@ services:
 
   backend:
     build: ./backend
+    environment:
+      - DATABASE_URL=postgresql://user:password@database:5432/jobdb #Trouve lui un nom j'ai pas d'idée (dans le service database:)
     volumes:
       - db-data:/app/data
     networks:
@@ -28,8 +30,11 @@ services:
       POSTGRES_PASSWORD: password
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./backend/schema.sql:/docker-entrypiont-init.db/schema.sql
     networks:
       - back-tier
+    depends_on:
+      - database
 
 volumes:
   db-data:

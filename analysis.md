@@ -49,3 +49,8 @@
 ## Faiblesses
 ### Niche -> peu de volume
     Peu d’outils avancés
+
+
+# JOB-AGGREGATOR
+## Création:
+### Crée un lot d'abonnement donnant accès a des 
