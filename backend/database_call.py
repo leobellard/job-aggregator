@@ -1,10 +1,18 @@
-from app.database import Base
+import os
+import bcrypt
+from dotenv import load_dotenv
 from sqlalchemy.sql import func
-from sqlalchemy import create_engine
-from sqlalchemy.orm import relationship
-from sqlalchemy import ForeignKey, Table
 from sqlalchemy.orm import sessionmaker, declarative_base
-from sqlalchemy import Column, Integer, String, TIMESTAMP
+from sqlalchemy import create_engine, Column, Integer, String, TIMESTAMP, ForeignKey, Table
+
+load_dotenv()
+
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = os.getenv("DB_PORT")
+DB_NAME = os.getenv("DB_NAME")
+
 
 DATABASE_URL = "postgresql://user:password@database:5432/jobdb"
 
@@ -31,7 +39,22 @@ user_skills = Table(
 )
 
 
+def create_user(session, firstname, lastname, email, password, city):
+    hashed_pw = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
+    user = User(
+        firstname=firstname,
+        lastname=lastname,
+        email=email,
+        password=hashed_pw.decode(),
+        city=city
+    )
+    session.add(user)
+    session.commit()
+    return user
 
+
+def verify_password(plain_password, hashed_password):
+    return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
 
 
 
