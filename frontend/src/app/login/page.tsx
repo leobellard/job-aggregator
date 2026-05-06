@@ -66,7 +66,7 @@ export default function LoginPage() {
               ))}
             </div>
             <p className="text-body-s font-medium ml-3.5 text-white/80 m-0">
-              Join 12,000+ developers
+              Join 1 M+ developers
             </p>
           </div>
         </div>
