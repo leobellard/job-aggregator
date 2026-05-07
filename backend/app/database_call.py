@@ -33,6 +33,10 @@ class User(Base):
     city = Column(String, nullable=True)
     created_at = Column(TIMESTAMP, server_default=func.now())
 
+class Skill(Base):
+    __tablename__ = "skills"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, nullable=True)
 
 user_skills = Table(
     "user_skills",
