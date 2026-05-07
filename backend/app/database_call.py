@@ -6,6 +6,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy import create_engine, Column, Integer, String, TIMESTAMP, ForeignKey, Table
 
 load_dotenv()
+Base = declarative_base()
 
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
@@ -18,7 +19,6 @@ DATABASE_URL = "postgresql://user:password@database:5432/jobdb"
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
-base = declarative_base
 
 class User(Base):
     __tablename__ = "users"
