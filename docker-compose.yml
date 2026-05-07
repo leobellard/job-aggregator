@@ -14,13 +14,14 @@ services:
   backend:
     build: ./backend
     environment:
-      - DATABASE_URL=postgresql://user:password@database:5432/jobdb #Trouve lui un nom j'ai pas d'idée (dans le service database:)
+      - DATABASE_URL=postgresql://user:password@database:5432/jobdb
     volumes:
       - db-data:/app/data
     networks:
       - back-tier
     depends_on:
-      - database
+      database:
+        condition: service_healthy
 
   database:
     image: postgres:16
@@ -30,11 +31,15 @@ services:
       POSTGRES_PASSWORD: password
     volumes:
       - db-data:/var/lib/postgresql/data
-      - ./backend/schema.sql:/docker-entrypiont-init.db/schema.sql
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql
     networks:
       - back-tier
-    #depends_on:
-      #- database
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   db-data:
