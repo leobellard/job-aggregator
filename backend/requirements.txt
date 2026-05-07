@@ -3,7 +3,8 @@ annotated-types==0.7.0
 anyio==4.13.0
 bcrypt==5.0.0
 Deprecated==1.3.1
-fastapi==0.136.1
+fastapi[standard]
+httpx
 idna==3.13
 iniconfig==2.3.0
 limits==5.8.0
@@ -15,7 +16,6 @@ pydantic_core==2.46.3
 Pygments==2.20.0
 pytest==9.0.3
 slowapi==0.1.9
-starlette==1.0.0
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 wrapt==2.1.2
