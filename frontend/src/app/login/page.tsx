@@ -81,15 +81,15 @@ export default function LoginPage() {
               href="/register"
               className="px-3.5 py-2 rounded-full text-muted hover:text-primary transition-colors no-underline text-caption font-semibold"
             >
-              Register
+              Create your account
             </Link>
             <span className="px-3.5 py-2 rounded-full bg-accent-light text-accent text-caption font-semibold">
-              Sign in
+              Welcome back
             </span>
           </div>
 
           <h1 className="m-0 mb-2 text-display-l text-primary">
-            Sign in
+            Welcome back
           </h1>
           <p className="m-0 mb-7 text-body text-muted">
             Good to see you again!
