@@ -28,11 +28,54 @@ function ProgressBars({ step }: { step: number }) {
   )
 }
 
+type Errors = {
+  firstname?: string
+  lastname?: string
+  email?: string
+  password?: string
+  confirmPassword?: string
+}
+
+function fieldClass(error?: string) {
+  const base = 'text-body font-medium h-11 px-3.5 border rounded-lg bg-white text-primary outline-none w-full transition-all'
+  return error
+    ? `${base} border-red-400 focus:border-red-400 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.15)]`
+    : `${base} border-border focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-light)]`
+}
+
 export default function RegisterPage() {
   const [step, setStep] = useState(1)
   const [firstname, setFirstname] = useState('')
+  const [lastname, setLastname] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [errors, setErrors] = useState<Errors>({})
   const [selectedStacks, setSelectedStacks] = useState<string[]>([])
   const [selectedContracts, setSelectedContracts] = useState<string[]>([])
+
+  function validateStep1() {
+    const next: Errors = {}
+    if (!firstname.trim()) next.firstname = 'First name is required'
+    if (!lastname.trim()) next.lastname = 'Last name is required'
+    if (!email.trim()) {
+      next.email = 'Email is required'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      next.email = 'Enter a valid email address'
+    }
+    if (!password) {
+      next.password = 'Password is required'
+    } else if (password.length < 8) {
+      next.password = 'Password must be at least 8 characters'
+    }
+    if (!confirmPassword) {
+      next.confirmPassword = 'Please confirm your password'
+    } else if (password !== confirmPassword) {
+      next.confirmPassword = 'Passwords do not match'
+    }
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
 
   function toggleStack(s: string) {
     setSelectedStacks(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])
@@ -134,48 +177,61 @@ export default function RegisterPage() {
                   <div className="flex flex-col gap-1.5 flex-1">
                     <label className="uppercase text-caption font-semibold text-muted tracking-[0.06em]">First name</label>
                     <input
-                      name="firstname" type="text" placeholder="Marc" required
+                      name="firstname" type="text" placeholder="Marc"
                       value={firstname}
-                      onChange={e => setFirstname(e.target.value)}
-                      className="text-body font-medium h-11 px-3.5 border border-border rounded-lg bg-white text-primary outline-none w-full transition-all focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-light)]"
+                      onChange={e => { setFirstname(e.target.value); setErrors(p => ({ ...p, firstname: undefined })) }}
+                      className={fieldClass(errors.firstname)}
                     />
+                    {errors.firstname && <p className="text-caption text-red-500 m-0">{errors.firstname}</p>}
                   </div>
                   <div className="flex flex-col gap-1.5 flex-1">
                     <label className="uppercase text-caption font-semibold text-muted tracking-[0.06em]">Last name</label>
                     <input
-                      name="lastname" type="text" placeholder="Dupont" required
-                      className="text-body font-medium h-11 px-3.5 border border-border rounded-lg bg-white text-primary outline-none w-full transition-all focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-light)]"
+                      name="lastname" type="text" placeholder="Dupont"
+                      value={lastname}
+                      onChange={e => { setLastname(e.target.value); setErrors(p => ({ ...p, lastname: undefined })) }}
+                      className={fieldClass(errors.lastname)}
                     />
+                    {errors.lastname && <p className="text-caption text-red-500 m-0">{errors.lastname}</p>}
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5 mb-4">
                   <label className="uppercase text-caption font-semibold text-muted tracking-[0.06em]">Email</label>
                   <input
-                    name="email" type="email" placeholder="marc@epitech.eu" required
-                    className="text-body font-medium h-11 px-3.5 border border-border rounded-lg bg-white text-primary outline-none w-full transition-all focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-light)]"
+                    name="email" type="email" placeholder="marc@epitech.eu"
+                    value={email}
+                    onChange={e => { setEmail(e.target.value); setErrors(p => ({ ...p, email: undefined })) }}
+                    className={fieldClass(errors.email)}
                   />
+                  {errors.email && <p className="text-caption text-red-500 m-0">{errors.email}</p>}
                 </div>
 
                 <div className="flex flex-col gap-1.5 mb-4">
                   <label className="uppercase text-caption font-semibold text-muted tracking-[0.06em]">Password</label>
                   <input
-                    name="password" type="password" placeholder="••••••••" required
-                    className="text-body font-medium h-11 px-3.5 border border-border rounded-lg bg-white text-primary outline-none w-full transition-all focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-light)]"
+                    name="password" type="password" placeholder="••••••••"
+                    value={password}
+                    onChange={e => { setPassword(e.target.value); setErrors(p => ({ ...p, password: undefined })) }}
+                    className={fieldClass(errors.password)}
                   />
+                  {errors.password && <p className="text-caption text-red-500 m-0">{errors.password}</p>}
                 </div>
 
                 <div className="flex flex-col gap-1.5 mb-4">
                   <label className="uppercase text-caption font-semibold text-muted tracking-[0.06em]">Confirm password</label>
                   <input
-                    name="confirm_password" type="password" placeholder="••••••••" required
-                    className="text-body font-medium h-11 px-3.5 border border-border rounded-lg bg-white text-primary outline-none w-full transition-all focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-light)]"
+                    name="confirm_password" type="password" placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={e => { setConfirmPassword(e.target.value); setErrors(p => ({ ...p, confirmPassword: undefined })) }}
+                    className={fieldClass(errors.confirmPassword)}
                   />
+                  {errors.confirmPassword && <p className="text-caption text-red-500 m-0">{errors.confirmPassword}</p>}
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
+                  onClick={() => { if (validateStep1()) setStep(2) }}
                   className="text-body-s font-semibold flex items-center justify-center gap-2 w-full h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer mt-2 transition-colors"
                 >
                   Continue →
