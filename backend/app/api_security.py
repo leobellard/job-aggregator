@@ -33,12 +33,12 @@ app.add_middleware(CORSMiddleware,
 class SecureHeadersMiddleware(BaseHTTPMiddleware): # à chaque réponse API -/il ajoute des en-tete sécurisé
     async def dispatch(self, request: Request, call_next):
         response: Response = await call_next(request)
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["X-Frame-Options"] = "DENY"
-        response.headers["X-XSS-Protection"] = "1; mode=block"
-        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Permissions-Policy"] = "geolocation=(), microphone=()"
+        response.headers["X-Content-Type-Options"] = "nosniff" # en-tête HTTP de sécurité indique au navigateur de ne pas effectuer de /sniffing/ MIME (analyse du contenu pour deviner le type de fichier) et respecter strictement le contenu dans le Content-Type.
+        response.headers["X-Frame-Options"] = "DENY" # demande au navigateur Web d'interdire strictement le rendu de la page à l'intérieur de tout cadre, iframe, objet ou élément d'intégration, peut importe l'origine
+        response.headers["X-XSS-Protection"] = "1; mode=block" # si une attaque type XSS réfléchie est détectée, la page est bloqué entierement
+        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload" # le Strict Transport Security (HSTS)/ appliquer les connexions HTTPS pour le site Web et ses sous-domaines pendant deux ans
+        response.headers["Referrer-Policy"] = "no-referrer" # configure le navigateur pour qu'il n'envoie jamais l'en-tête HTTP lors des requêtes sinon c'est grave
+        response.headers["Permissions-Policy"] = "geolocation=(), microphone=()" # configure le navigateur pour bloquer tout script demandant un accès au micro/geolocalisation de l'user/ de manière non autorisé
         return response
 app.add_middleware(SecureHeadersMiddleware) #ajoute des headers de sécurité HTTP au site.
 
@@ -95,3 +95,4 @@ async def register(user: UserRegister, csrf_protect: CsrfProtect = Depends()):
     logger.info(f"Nouvelle inscription: {user.email}")
     logger.bind(audit=True).info(f"AUDIT: Création de compte pour {user.email} depuis {user.city}")
     return {"message": "Utilisateur validé et prêt à être enregistré", "user": user.dict(exclude={"password"})}
+
