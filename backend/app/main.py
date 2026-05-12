@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
 from app.routes import auth, offers, users, admin
 
 app = FastAPI(title="PLIM Europe", version="0.1.0", description="API for PLIM Europe job offers platform")
