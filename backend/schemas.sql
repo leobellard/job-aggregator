@@ -71,23 +71,35 @@ CREATE TABLE IF NOT EXISTS cities (
 
 ---------------------OFFERS-----------------------------------
 CREATE TABLE IF NOT EXISTS offers (
-    id SERIAL PRIMARY KEY,
+    external_id SERIAL UNIQUE PRIMARY KEY,
+    source,
     title VARCHAR(255) NOT NULL,
-    description TEXT,
-    company_id INT NOT NULL,
-    city_id INT,
-    profession_id INT,
-    contract_type VARCHAR(255) NOT NULL,
-    experiences VARCHAR(255) NOT NULL,
-    salary_min INT,
-    salary_max INT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    description VARCHAR(255) NOT NULL,
+    company_name VARCHAR(255) NOT NULL,
+    city VARCHAR(255) NOT NULL,
+    country VARCHAR(255) NOT NULL,
+    location_display VARCHAR(255) NOT NULL,
+    contract_type_raw VARCHAR(255) NOT NULL,
+    contract_type_unified VARCHAR(255) NOT NULL,
+    remote_type VARCHAR(255) NOT NULL,
+    salary_min_original INT,
+    salary_max_original INT,
+    original_currency INT,
+    salary_min_eur INT,
+    salary_max_eur INT,
+    experience_years INT,
+    tech_stack VARCHAR(255) NOT NULL,
+    posted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ai_summary VARCHAR(255) NOT NULL,
+    is_active VARCHAR(255) NOT NULL,
+    is_duplicate VARCHAR(255) NOT NULL,
+    eu_work_permit_required VARCHAR(255) NOT NULL,
     FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
     FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE SET NULL,
     FOREIGN KEY (profession_id) REFERENCES professions(id) ON DELETE SET NULL
 );
 ---------------------OFFERS-----------------------------------
-
 
 
 
