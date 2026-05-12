@@ -1,10 +1,10 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY src/package.json src/package-lock.json ./
 RUN npm ci
 
-COPY . .
+COPY src/ .
 RUN npm run build
 
 FROM node:20-alpine AS runner
