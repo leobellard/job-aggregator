@@ -33,7 +33,7 @@ services:
       POSTGRES_PASSWORD: monmotdepasse
     volumes:
       - db-data:/var/lib/postgresql/data
-      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./backend/schemas.sql:/docker-entrypoint-initdb.d/schemas.sql
     networks:
       - back-tier
 
