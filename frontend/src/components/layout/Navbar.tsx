@@ -48,16 +48,20 @@ function AuthLink({href, variant, children}: {
   );
 }
 
+const AUTH_ROUTES = ["/login", "/register"];
+
 export default function Navbar() {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
+
+  if (AUTH_ROUTES.includes(pathname)) return null;
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
 
   return (
-    <header className="flex items-center justify-between px-10 py-[18px] border-b border-border bg-surface sticky top-0 z-50">
+    <header className="flex items-center justify-between px-10 py-4.5 border-b border-border bg-surface sticky top-0 z-50">
       <Link
         href="/"
         className="flex items-center gap-2 no-underline text-foreground font-display text-2xl font-extrabold leading-none"
@@ -78,11 +82,11 @@ export default function Navbar() {
       </nav>
 
       <div className="flex gap-2 items-center">
-        <div className="inline-flex rounded-full bg-[var(--bg-alt)] p-[3px]">
+        <div className="inline-flex rounded-full bg-alt p-0.75">
           <button
             className="
-              rounded-full border-0 bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold 
-              leading-none text-[var(--text)] shadow-[0_1px_3px_rgba(0,0,0,0.08)]
+              rounded-full border-0 bg-surface px-3 py-1.5 text-[13px] font-semibold 
+              leading-none text-text shadow-[0_1px_3px_rgba(0,0,0,0.08)]
             "
           >
             EN
@@ -91,7 +95,7 @@ export default function Navbar() {
             disabled
             className="
               rounded-full border-0 bg-transparent px-3 py-1.5 text-[13px] font-semibold 
-              leading-none text-[var(--text-muted)] opacity-50 cursor-not-allowed
+              leading-none text-muted opacity-50 cursor-not-allowed
             "
           >
             FR
@@ -102,7 +106,7 @@ export default function Navbar() {
         <button
           aria-label="Toggle theme"
           onClick={() => setDark((d) => !d)}
-          className="flex items-center justify-center w-[42px] h-[42px] rounded-full border border-border bg-surface text-foreground cursor-pointer text-sm"
+          className="flex items-center justify-center w-10.5 h-10.5 rounded-full border border-border bg-surface text-foreground cursor-pointer text-sm"
         >
           {dark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
