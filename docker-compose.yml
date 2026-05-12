@@ -14,7 +14,7 @@ services:
   backend:
     build: ./backend
     environment:
-      - DATABASE_URL=postgresql://user:password@database:5432/jobdb
+      - DATABASE_URL=postgresql://monuser:monmotdepasse@database:5432/jobdb
     volumes:
       - db-data:/app/data
     networks:
@@ -25,10 +25,12 @@ services:
 
   database:
     image: postgres:16
+    env_file:
+      - .env.example
     environment:
       POSTGRES_DB: jobdb
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: monuser
+      POSTGRES_PASSWORD: monmotdepasse
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql
@@ -36,7 +38,7 @@ services:
       - back-tier
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user"]
+      test: ["CMD-SHELL", "pg_isready -U monuser"]
       interval: 10s
       timeout: 5s
       retries: 5
