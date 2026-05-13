@@ -33,11 +33,11 @@ class CsrfSettings(BaseModel):
 def get_csrf_config():
     return CsrfSettings()
 
-limiter = Limiter(key_func=get_remote_address) # prend l'adresse Internet Protocol(IP) du client et lui impose une limite
+limiter = Limiter(key_func=get_remote_address)#prend l'adresse (IP) du client et impose une limite
 
 class UserRegister(BaseModel):
-    firstname: Annotated[str, Field(min_length=2, max_length=50, strip_whitespace=True)] # Utilisation d'une autre synthaxe car constr n'est pas accepté
-    lastname: Annotated[str, Field(min_length=2, max_length=50, strip_whitespace=True)] # Annotated = attache des info supp à un type en particulier et est propre à python
+    firstname: Annotated[str, Field(min_length=2, max_length=50, strip_whitespace=True)]#constr n'est pas accepté
+    lastname: Annotated[str, Field(min_length=2, max_length=50, strip_whitespace=True)]#Annotated = attache des info supp à un type en particulier
     email: EmailStr
-    password: Annotated[str, Field(min_length=8, max_length=128)] # le but de field et surtout de validé ce que annoted donne si ça ne respecte pas beh error
+    password: Annotated[str, Field(min_length=8, max_length=128)]#field fait validé ce qu'annoted donne si ça ne respecte pas beh error
     city: Annotated[str, Field(min_length=2, max_length=50, strip_whitespace=True)]
