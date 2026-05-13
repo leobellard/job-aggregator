@@ -43,10 +43,12 @@ async def csrf_exception_handler(request: Request, exc: CsrfProtectError):
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(status_code=429, content={"detail": "Trop de requêtes, réessaie plus tard."})
 
+
 app.include_router(auth.router)
 app.include_router(offers.router)
 app.include_router(users.router)
 app.include_router(admin.router)
+
 
 @app.on_event("startup")
 def init_db():
