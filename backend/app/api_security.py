@@ -14,15 +14,15 @@ from prometheus_fastapi_instrumentator import Instrumentator
 
 # durée de conservation. histoire de ne pas garder la même valeur
 logger.add("logs/api.log",
-            rotation="1 week",
-            retention="4 weeks",
-            level="INFO")
+                        rotation="1 week",
+                        retention="4 weeks",
+                        level="INFO")
 # enregistre les log avec une rotation et une rétention(conservation/stockage/purge)
 logger.add("logs/audit.log",
-            rotation="1 week",
-            retention="4 weeks",
-            level="INFO",
-            filter=lambda record: record["extra"].get("audit"))
+                        rotation="1 week",
+                        retention="4 weeks",
+                        level="INFO",
+                        filter=lambda record: record["extra"].get("audit"))
 
 
 class SecureHeadersMiddleware(BaseHTTPMiddleware): # chak réponse API il met des en-tete sécurisé
