@@ -52,8 +52,8 @@ app.include_router(admin.router)
 
 @app.on_event("startup")
 def init_db():
-    from app.database_call import Base, engine
-    # Se base sur les table déjà existante
+    from app.models import Offer, User  # noqa: F401 — registers models on Base
+    from app.core.database import Base, engine
     Base.metadata.create_all(bind=engine)
 
 @app.get("/health")
