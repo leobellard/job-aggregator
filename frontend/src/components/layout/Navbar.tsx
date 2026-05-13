@@ -54,11 +54,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
 
-  if (AUTH_ROUTES.includes(pathname)) return null;
-
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
+
+  if (AUTH_ROUTES.includes(pathname)) return null;
 
   return (
     <header className="flex items-center justify-between px-10 py-4.5 border-b border-border bg-surface sticky top-0 z-50">
