@@ -1,10 +1,10 @@
 from fastapi import FastAPI, Request, Depends, HTTPException
-from fastapi.responses import JSONResponse #le fastAPI framework pour la création de API RESTFUL haute perf
+from fastapi.responses import JSONResponse # le fastAPI framework pour la création de API RESTFUL haute perf
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi_csrf_protect import CsrfProtect #protège paket JSON contre attak XCSRF
+from fastapi_csrf_protect import CsrfProtect # protège paket JSON contre attak XCSRF
 from fastapi_csrf_protect.exceptions import CsrfProtectError
-from slowapi.errors import RateLimitExceeded #beh limite le débit grace a des fonctionnalité
-from prometheus_fastapi_instrumentator import Instrumentator #track automatikment les perf clès
+from slowapi.errors import RateLimitExceeded # beh limite le débit grace a des fonctionnalité
+from prometheus_fastapi_instrumentator import Instrumentator # track automatikment les perf clès
 from app.routes import auth, offers, users, admin
 from app.api_security import SecureHeadersMiddleware, limiter, logger
 
@@ -16,23 +16,18 @@ app = FastAPI(title="PLIM Europe", version="0.1.0", description="API for PLIM Eu
 app.add_middleware(CORSMiddleware,
     # en gros le front peut uniquement l'appeler
     allow_origins=["http://localhost:3000"],
-    
     # donne l'envoie de cookie et d'authen util pour le JWT
     allow_credentials=True,
-    
     # autorise tout le CRUD
     allow_methods=["*"],
-    
     # autorise tout les header HTTP
     allow_headers=["*"],
 )
 
 app.add_middleware(SecureHeadersMiddleware)
 
-
 # cet limite se rattachera au FastAPI
 app.state.limiter = limiter
-
 
 # principe monitoring Prometheus FastAPI expose les métriques qui seront sur /metrics
 Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
@@ -60,7 +55,6 @@ app.include_router(admin.router)
 @app.on_event("startup")
 def init_db():
     from app.database_call import Base, engine
-    
     # Se base sur les table déjà existante
     Base.metadata.create_all(bind=engine)
 
