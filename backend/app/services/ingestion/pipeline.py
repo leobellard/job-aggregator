@@ -1,9 +1,11 @@
 import logging
-from app.services.ingestion.welovedevs import WeLoveDevsClient
+
 from app.services.ingestion.geo_filter import filter_eu_offers
 from app.services.ingestion.normaliser import normalise_offers
+from app.services.ingestion.welovedevs import WeLoveDevsClient
 
 logger = logging.getLogger(__name__)
+
 
 async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
     """
@@ -13,7 +15,7 @@ async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
     3 Normalise all fields
     4 Return results
     """
-    
+
     logger.info("Starting ingestion pipeline...")
 
     client = WeLoveDevsClient()
@@ -31,15 +33,16 @@ async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
         "eu_kept": len(eu_offers),
         "eu_rejected": rejected_count,
         "normalised": len(normalised),
-        "offers": normalised
+        "offers": normalised,
     }
 
     logger.info(
-        f"Pipeline complete"
+        "Pipeline complete"
         f"{summary['normalised']} offers ready to store"
         f"{summary['eu_rejected']} non eu rejected"
     )
     return summary
+
 
 if __name__ == "__main__":
     import asyncio
@@ -47,7 +50,7 @@ if __name__ == "__main__":
     async def test():
         summary = await run_ingestion_pipeline(max_pages=2)
         print(f"\n{'='*50}")
-        print(f"Pipeline Summary")
+        print("Pipeline Summary")
         print(f"{'='*50}")
         print(f"  Raw fetched:   {summary['raw_fetched']}")
         print(f"  EU kept:       {summary['eu_kept']}")
@@ -55,9 +58,9 @@ if __name__ == "__main__":
         print(f"  Normalised:    {summary['normalised']}")
         print(f"{'='*50}")
 
-        if summary['offers']:
-            print(f"\nFirst offer ready to store:")
-            o = summary['offers'][0]
+        if summary["offers"]:
+            print("\nFirst offer ready to store:")
+            o = summary["offers"][0]
             print(f"  {o['title']} @ {o['company_name']}")
             print(f"  {o['city']}, {o['country']} — {o['contract_type_unified']}")
             print(f"  Stack: {o['tech_stack'][:3]}")

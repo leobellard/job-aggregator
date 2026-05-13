@@ -1,9 +1,12 @@
 import asyncio
 import logging
+
 import httpx
+
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
 
 class WeLoveDevsClient:
     """
@@ -31,26 +34,26 @@ class WeLoveDevsClient:
         async with httpx.AsyncClient(headers=self.headers, timeout=30) as client:
             try:
                 logger.info(f"Fetching page {page} from WeLoveDevs...")
-                response =  await client.get(url, params=params)
+                response = await client.get(url, params=params)
 
                 if response.status_code == 429:
                     retry_after = int(response.headers.get("Retry-After", 5))
                     logger.warning(f"Rate limited. Waiting {retry_after}s...")
                     await asyncio.sleep(retry_after)
                     return await self.fetch_offers(page, limit)
-                
+
                 response.raise_for_status()
                 data = response.json()
                 logger.info(f"Got {len(data.get('values', []))} offer from page {page}")
                 return data.get("values", [])
-            
+
             except httpx.HTTPStatusError as e:
                 logger.error(f"HTTP error fetching page {page}: {e}")
                 return []
             except httpx.RequestError as e:
                 logger.error(f"Network error fetching page {page}: {e}")
                 return []
-                
+
     async def fetch_all_offers(self, max_pages: int = 10) -> list[dict]:
         """
         Fetch multiple pages of offers with 1 second sleep between each.
@@ -64,17 +67,17 @@ class WeLoveDevsClient:
             if not offers:
                 logger.info(f"No more offers at page {page}. Stopping.")
                 break
-            
+
             all_offers.extend(offers)
             logger.info(f"Total fetched so far: {len(all_offers)}")
 
             await asyncio.sleep(self.SLEEP)
-        
+
         logger.info(f"Fetch complete. Total raw offers: {len(all_offers)}")
         return all_offers
-    
-if __name__ == '__main__':
-    import asyncio
+
+
+if __name__ == "__main__":
 
     async def test():
         client = WeLoveDevsClient()
@@ -84,5 +87,5 @@ if __name__ == '__main__':
             print("First offers keys:", list(offers[0].keys()))
         # else:
         #     print("Raw response:", await client._debug_response())
-    
+
     asyncio.run(test())
