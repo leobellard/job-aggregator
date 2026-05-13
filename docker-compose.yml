@@ -1,50 +1,53 @@
 services:
-  frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
-    networks:
-      - front-tier
-      - back-tier
-    environment:
-      - API_URL=http://backend:8000
-    depends_on:
-      - backend
-
-  backend:
-    build: ./backend
-    environment:
-      - DATABASE_URL=postgresql://monuser:monmotdepasse@database:5432/jobdb
-    volumes:
-      - db-data:/app/data
-    networks:
-      - back-tier
-    depends_on:
-      database:
-        condition: service_healthy
-
-  database:
-    image: postgres:16
+  db:
+    image: postgres:15-alpine
     env_file:
-      - .env.example
+      - .env
     environment:
-      POSTGRES_DB: jobdb
-      POSTGRES_USER: monuser
-      POSTGRES_PASSWORD: monmotdepasse
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
       - ./backend/schemas.sql:/docker-entrypoint-initdb.d/schemas.sql
     networks:
       - back-tier
-
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U monuser"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  backend:
+    build: ./backend
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:${POSTGRES_PORT:-5432}/${POSTGRES_DB}"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    networks:
+      - back-tier
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    env_file:
+      - .env
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    networks:
+      - front-tier
+      - back-tier
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
-  db-data:
+  postgres_data:
 
 networks:
   front-tier:
