@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from fastapi_csrf_protect import CsrfProtect
-from pydantic import BaseModel, EmailStr, field
+from pydantic import BaseModel, EmailStr, Field
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Request, Response, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
