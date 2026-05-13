@@ -23,7 +23,7 @@ DATABASE_URL = os.getenv(
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 
-class User(Base):#on reprend juste notre table quoi
+class User(Base): #on reprend juste notre table quoi 
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     firstname = Column(String, nullable=True)
@@ -42,7 +42,7 @@ class Skill(Base):
 
 user_skills = Table(
     "user_skills",
-    Base.metadata, # regroupe la structure modèle SQLAlchemy et créer/synchroniser les tables dans la db.
+    Base.metadata, #regroupe la structure modèle SQLAlchemy et créer/synchroniser les tables dans la db.
     Column("user_id", Integer, ForeignKey("users.id")),
     Column("skill_id", Integer, ForeignKey("skills.id"))
 )
