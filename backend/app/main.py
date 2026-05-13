@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Request, Depends, HTTPException
 from fastapi.responses import JSONResponse # le fastAPI framework pour la création de API RESTFUL haute perf
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi_csrf_protect import CsrfProtect # protège paket JSON contre attak XCSRF
 from fastapi_csrf_protect.exceptions import CsrfProtectError
 from slowapi.errors import RateLimitExceeded # beh limite le débit grace a des fonctionnalité
 from prometheus_fastapi_instrumentator import Instrumentator # track automatikment les perf clès

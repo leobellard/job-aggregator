@@ -1,29 +1,27 @@
 from loguru import logger
 from slowapi import Limiter
 from typing import Annotated
-from fastapi.responses import JSONResponse
+from fastapi import Request, Response
 from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
-from fastapi_csrf_protect import CsrfProtect
+from fastapi_csrf_protect import CsrfProtect # protège paket JSON contre attak XCSRF
 from pydantic import BaseModel, EmailStr, Field
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Request, Response, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
-from fastapi_csrf_protect.exceptions import CsrfProtectError
-from prometheus_fastapi_instrumentator import Instrumentator
 
 # durée de conservation. histoire de ne pas garder la même valeur
-logger.add("logs/api.log",
-                            rotation="1 week",
-                            retention="4 weeks",
-                            level="INFO"
+logger.add(
+    "logs/api.log",
+    rotation="1 week",
+    retention="4 weeks",
+    level="INFO"
 )
+
 # enregistre les log avec une rotation et une rétention(conservation/stockage/purge)
-logger.add("logs/audit.log",
-                            rotation="1 week",
-                            retention="4 weeks",
-                            level="INFO",
-                            filter=lambda record: record["extra"].get("audit")
+logger.add(
+    "logs/audit.log",
+    rotation="1 week",
+    retention="4 weeks",
+    level="INFO",
+    filter=lambda record: record["extra"].get("audit")
 )
 
 
