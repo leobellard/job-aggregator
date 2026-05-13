@@ -1,28 +1,30 @@
 import logging
 import re
 from datetime import datetime, timezone
+
 import pycountry
+
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
 # ── Contract type mapping ────────────────────────────────────────────
 CONTRACT_MAP = {
-    "permanent":   "PERMANENT",
-    "fixedTerm":   "FIXED_TERM",
-    "internship":  "INTERNSHIP",
-    "apprentice":  "APPRENTICESHIP",
-    "freelance":   "FREELANCE",
-    "volunteer":   "FIXED_TERM",
+    "permanent": "PERMANENT",
+    "fixedTerm": "FIXED_TERM",
+    "internship": "INTERNSHIP",
+    "apprentice": "APPRENTICESHIP",
+    "freelance": "FREELANCE",
+    "volunteer": "FIXED_TERM",
 }
 
 # ── Remote type mapping ──────────────────────────────────────────────
 REMOTE_MAP = {
-    "full":    "FULL",
-    "hybrid":  "PARTIAL",
-    "no":      "ON_SITE",
-    "never":   "ON_SITE",
-    "NEVER":   "ON_SITE",
+    "full": "FULL",
+    "hybrid": "PARTIAL",
+    "no": "ON_SITE",
+    "never": "ON_SITE",
+    "NEVER": "ON_SITE",
     "REGULARLY": "PARTIAL",
 }
 
@@ -32,7 +34,7 @@ CURRENCY_SYMBOL_MAP = {
     "$": "USD",
     "£": "GBP",
     "zł": "PLN",
-    "kr": "SEK",   # also NOK/DKK — not perfect but usable
+    "kr": "SEK",  # also NOK/DKK — not perfect but usable
     "Fr": "CHF",
     "Kč": "CZK",
     "lei": "RON",
@@ -43,12 +45,12 @@ def strip_markdown(text: str) -> str:
     """Remove basic markdown formatting from description text."""
     if not text:
         return ""
-    text = re.sub(r'\*\*(.*?)\*\*', r'\1', text)   # **bold**
-    text = re.sub(r'\*(.*?)\*', r'\1', text)         # *italic*
-    text = re.sub(r'#{1,6}\s*', '', text)            # ### headings
-    text = re.sub(r'\[(.*?)\]\(.*?\)', r'\1', text)  # [link](url)
-    text = re.sub(r'`{1,3}.*?`{1,3}', '', text)      # `code`
-    text = re.sub(r'\n{3,}', '\n\n', text)           # excess newlines
+    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)  # **bold**
+    text = re.sub(r"\*(.*?)\*", r"\1", text)  # *italic*
+    text = re.sub(r"#{1,6}\s*", "", text)  # ### headings
+    text = re.sub(r"\[(.*?)\]\(.*?\)", r"\1", text)  # [link](url)
+    text = re.sub(r"`{1,3}.*?`{1,3}", "", text)  # `code`
+    text = re.sub(r"\n{3,}", "\n\n", text)  # excess newlines
     return text.strip()
 
 
@@ -95,11 +97,7 @@ def parse_salary(details: dict) -> dict:
     salary_max = salary_data.get("max") or salary_data.get("maxPerYear")
 
     # Get currency — can be in details.salary.currency or details.currency
-    raw_currency = (
-        salary_data.get("currency")
-        or details.get("currency")
-        or "EUR"
-    )
+    raw_currency = salary_data.get("currency") or details.get("currency") or "EUR"
 
     # Normalise currency symbol → ISO code
     iso_currency = CURRENCY_SYMBOL_MAP.get(raw_currency, raw_currency)
@@ -118,9 +116,9 @@ def parse_salary(details: dict) -> dict:
     return {
         "salary_min_original": int(salary_min * 1000) if salary_min else None,
         "salary_max_original": int(salary_max * 1000) if salary_max else None,
-        "original_currency":   iso_currency,
-        "salary_min_eur":      int(salary_min_eur * 1000) if salary_min_eur else None,
-        "salary_max_eur":      int(salary_max_eur * 1000) if salary_max_eur else None,
+        "original_currency": iso_currency,
+        "salary_min_eur": int(salary_min_eur * 1000) if salary_min_eur else None,
+        "salary_max_eur": int(salary_max_eur * 1000) if salary_max_eur else None,
     }
 
 
@@ -166,11 +164,7 @@ def normalise_offer(raw: dict) -> dict | None:
 
     # ── Remote type ──────────────────────────────────────────────────
     remote_policy = details.get("remotePolicy") or {}
-    remote_freq = (
-        remote_policy.get("frequency")
-        or details.get("acceptRemote")
-        or "no"
-    )
+    remote_freq = remote_policy.get("frequency") or details.get("acceptRemote") or "no"
     remote_type = REMOTE_MAP.get(remote_freq, "ON_SITE")
 
     # ── Salary ───────────────────────────────────────────────────────
@@ -189,9 +183,7 @@ def normalise_offer(raw: dict) -> dict | None:
     updated_at = parse_timestamp(raw.get("lastUpdate"))
 
     # ── Description ──────────────────────────────────────────────────
-    description = strip_markdown(
-        raw.get("descriptionPreview") or raw.get("description") or ""
-    )
+    description = strip_markdown(raw.get("descriptionPreview") or raw.get("description") or "")
 
     # ── Experience ───────────────────────────────────────────────────
     experience = details.get("requiredExperience")
@@ -200,41 +192,33 @@ def normalise_offer(raw: dict) -> dict | None:
 
     return {
         # Identity
-        "external_id":            offer_id,
-        "source":                 "welovedevs",
-
+        "external_id": offer_id,
+        "source": "welovedevs",
         # Core fields
-        "title":                  title,
-        "description":            description,
-        "company_name":           company_name,
-
+        "title": title,
+        "description": description,
+        "company_name": company_name,
         # Location
-        "city":                   city,
-        "country":                country_code,
-        "location_display":       location_display,
-
+        "city": city,
+        "country": country_code,
+        "location_display": location_display,
         # Contract & remote
-        "contract_type_raw":      contract_raw,
-        "contract_type_unified":  contract_unified,
-        "remote_type":            remote_type,
-
+        "contract_type_raw": contract_raw,
+        "contract_type_unified": contract_unified,
+        "remote_type": remote_type,
         # Salary
         **salary,
-
         # Experience & skills
-        "experience_years":       experience,
-        "tech_stack":             tech_stack,
-
+        "experience_years": experience,
+        "tech_stack": tech_stack,
         # Dates
-        "posted_at":              posted_at,
-        "updated_at":             updated_at,
-
+        "posted_at": posted_at,
+        "updated_at": updated_at,
         # AI fields — filled later by Leo's pipeline
-        "ai_summary":             None,
-
+        "ai_summary": None,
         # Status
-        "is_active":              raw.get("status") == "JOB_PUBLISHED",
-        "is_duplicate":           False,
+        "is_active": raw.get("status") == "JOB_PUBLISHED",
+        "is_duplicate": False,
         "eu_work_permit_required": None,
     }
 
@@ -257,8 +241,9 @@ def normalise_offers(raw_offers: list[dict]) -> list[dict]:
 # ── Quick test ───────────────────────────────────────────────────────
 if __name__ == "__main__":
     import asyncio
-    from app.services.ingestion.welovedevs import WeLoveDevsClient
+
     from app.services.ingestion.geo_filter import filter_eu_offers
+    from app.services.ingestion.welovedevs import WeLoveDevsClient
 
     async def test():
         client = WeLoveDevsClient()

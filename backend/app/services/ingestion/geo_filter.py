@@ -1,5 +1,7 @@
 import logging
+
 import pycountry
+
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -46,10 +48,7 @@ def is_eu_offer(offer: dict) -> bool:
     if country_code and country_code in EU_COUNTRIES:
         return True
 
-    logger.debug(
-        f"Rejected '{offer.get('title', '?')}' "
-        f"— location: {formatted_places}"
-    )
+    logger.debug(f"Rejected '{offer.get('title', '?')}' " f"— location: {formatted_places}")
     return False
 
 
@@ -61,8 +60,5 @@ def filter_eu_offers(offers: list[dict]) -> tuple[list[dict], int]:
     eu_offers = [o for o in offers if is_eu_offer(o)]
     rejected = len(offers) - len(eu_offers)
 
-    logger.info(
-        f"Geo-filter: {len(eu_offers)} EU offers kept, "
-        f"{rejected} rejected"
-    )
+    logger.info(f"Geo-filter: {len(eu_offers)} EU offers kept, " f"{rejected} rejected")
     return eu_offers, rejected
