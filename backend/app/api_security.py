@@ -12,16 +12,17 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi_csrf_protect.exceptions import CsrfProtectError
 from prometheus_fastapi_instrumentator import Instrumentator
 
-
+# durée de conservation. histoire de ne pas garder la même valeur
 logger.add("logs/api.log",
         rotation="1 week",
         retention="4 weeks",
-        level="INFO") # durée de conservation. histoire de ne pas garder la même valeur
+        level="INFO")
+# ici ça enregistre les log dans un file spécifik avec une rotation et une rétention(conservation/stockage/purge)
 logger.add("logs/audit.log",
         rotation="1 week",
         retention="4 weeks",
         level="INFO",
-        filter=lambda record: record["extra"].get("audit")) # ici ça enregistre les log dans un file spécifik avec une rotation et une rétention(conservation/stockage/purge)
+        filter=lambda record: record["extra"].get("audit"))
 
 
 class SecureHeadersMiddleware(BaseHTTPMiddleware): # à chaque réponse API -/il ajoute des en-tete sécurisé
@@ -50,7 +51,6 @@ class CsrfSettings(BaseModel):
 @CsrfProtect.load_config
 def get_csrf_config():
     return CsrfSettings()
-
 # prend l'adresse (IP) du client et impose une limite
 limiter = Limiter(key_func=get_remote_address)
 

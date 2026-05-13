@@ -14,7 +14,6 @@ DB_HOST = os.getenv("DB_HOST")
 DB_PORT = os.getenv("DB_PORT")
 DB_NAME = os.getenv("DB_NAME")
 
-
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql://monuser:monmotdepasse@localhost:5432/jobdb"
@@ -25,7 +24,7 @@ SessionLocal = sessionmaker(bind=engine)
 
 
 # on reprend juste notre table quoi
-class User(Base): 
+class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     firstname = Column(String, nullable=True)
@@ -44,7 +43,6 @@ class Skill(Base):
 
 user_skills = Table(
     "user_skills",
-    
     # regroupe la structure modèle SQLAlchemy et créer/synchroniser les tables dans la db.
     Base.metadata,
     Column("user_id", Integer, ForeignKey("users.id")),

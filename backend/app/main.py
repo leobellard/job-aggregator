@@ -25,10 +25,8 @@ app.add_middleware(CORSMiddleware,
 )
 
 app.add_middleware(SecureHeadersMiddleware)
-
 # cet limite se rattachera au FastAPI
 app.state.limiter = limiter
-
 # principe monitoring Prometheus FastAPI expose les métriques qui seront sur /metrics
 Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
@@ -37,7 +35,6 @@ Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_sch
 @app.exception_handler(CsrfProtectError)
 async def csrf_exception_handler(request: Request, exc: CsrfProtectError):
     logger.warning(f"CSRF error: {exc.message}")
-    
     # client reçoit une erreur nous son erreur++
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
