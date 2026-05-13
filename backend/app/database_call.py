@@ -23,7 +23,7 @@ DATABASE_URL = os.getenv(
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 
-class User(Base): # on reprend juste notre table quoi
+class User(Base):#on reprend juste notre table quoi
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     firstname = Column(String, nullable=True)
@@ -33,10 +33,12 @@ class User(Base): # on reprend juste notre table quoi
     city = Column(String, nullable=True)
     created_at = Column(TIMESTAMP, server_default=func.now())
 
+
 class Skill(Base):
     __tablename__ = "skills"
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, nullable=True)
+
 
 user_skills = Table(
     "user_skills",

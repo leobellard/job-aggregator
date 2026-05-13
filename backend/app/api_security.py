@@ -12,8 +12,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi_csrf_protect.exceptions import CsrfProtectError
 from prometheus_fastapi_instrumentator import Instrumentator
 
-logger.add("logs/api.log", rotation="1 week", retention="4 weeks", level="INFO") # configure un fichier de logs avec rotation et durée de conservation. histoire de ne pas garder la même valeur
-logger.add("logs/audit.log", rotation="1 week", retention="4 weeks", level="INFO", filter=lambda record: record["extra"].get("audit") == True) # ici ça enregistre les log dans un file spécifik avec une rotation et une rétention(conservation/stockage/purge)
+logger.add("logs/api.log", rotation="1 week", retention="4 weeks", level="INFO")#configure un fichier de logs avec rotation et durée de conservation. histoire de ne pas garder la même valeur 
+logger.add("logs/audit.log", rotation="1 week", retention="4 weeks", level="INFO", filter=lambda record: record["extra"].get("audit") == True) # ici ça enregistre les log dans un file spécifik avec une rotation et une rétention(conservation/stockage/purge) 
 
 class SecureHeadersMiddleware(BaseHTTPMiddleware): # à chaque réponse API -/il ajoute des en-tete sécurisé
     async def dispatch(self, request: Request, call_next):
@@ -29,7 +29,7 @@ class SecureHeadersMiddleware(BaseHTTPMiddleware): # à chaque réponse API -/il
 class CsrfSettings(BaseModel):
     secret_key: str = "" # mettre un clès mais pour l'instant c'est à voir
 
-@CsrfProtect.load_config  # ermettra le chargement de la config de protection CSRF(Cross-Site Request Forgery) de l'app
+@CsrfProtect.load_config  # remettra le chargement de la config de protection CSRF(Cross-Site Request Forgery) de l'app
 def get_csrf_config():
     return CsrfSettings()
 
