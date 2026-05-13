@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [feature/docker]
+    branches: [dev]
   pull_request:
-    branches: [feature/docker]
+    branches: [dev]
 
 jobs:
   backend:
