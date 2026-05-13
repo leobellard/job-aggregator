@@ -14,31 +14,31 @@ from prometheus_fastapi_instrumentator import Instrumentator
 
 # durée de conservation. histoire de ne pas garder la même valeur
 logger.add("logs/api.log",
-        rotation="1 week",
-        retention="4 weeks",
-        level="INFO")
-# ici ça enregistre les log dans un file spécifik avec une rotation et une rétention(conservation/stockage/purge)
+            rotation="1 week",
+            retention="4 weeks",
+            level="INFO")
+# enregistre les log avec une rotation et une rétention(conservation/stockage/purge)
 logger.add("logs/audit.log",
-        rotation="1 week",
-        retention="4 weeks",
-        level="INFO",
-        filter=lambda record: record["extra"].get("audit"))
+            rotation="1 week",
+            retention="4 weeks",
+            level="INFO",
+            filter=lambda record: record["extra"].get("audit"))
 
 
-class SecureHeadersMiddleware(BaseHTTPMiddleware): # à chaque réponse API -/il ajoute des en-tete sécurisé
+class SecureHeadersMiddleware(BaseHTTPMiddleware): # chak réponse API il met des en-tete sécurisé
     async def dispatch(self, request: Request, call_next):
         response: Response = await call_next(request)
-        # en-tête HTTP de sécurité indique au navigateur de ne pas effectuer de /sniffing/ MIME (analyse du contenu pour deviner le type de fichier) et respecter strictement le contenu dans le Content-Type.
+        # en-tête HTTP sécurité dis au navi de ne pas effectuer de /sniffing/(deviner le type de fichier) et respecter le contenu dans le Content-Type.
         response.headers["X-Content-Type-Options"] = "nosniff"
-        # demande au navigateur Web d'interdire strictement le rendu de la page à l'intérieur de tout cadre, iframe, objet ou élément d'intégration, peut importe l'origine
+        # demande au navi Web d'interdire strictement le rendu de la page à l'intérieur de tout cadre, iframe, objet ou élément d'intégration, peut importe l'origine
         response.headers["X-Frame-Options"] = "DENY"
         # si une attaque type XSS réfléchie est détectée, la page est bloqué entierement
         response.headers["X-XSS-Protection"] = "1; mode=block"
-        # le Strict Transport Security (HSTS)/ appliquer les connexions HTTPS pour le site Web et ses sous-domaines pendant deux ans
+        # le Strict Transport Security (HSTS)/ appliquer les connexions HTTPS pour le site Web/sous-domaines pendant deux ans
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
-        # configure le navigateur pour qu'il n'envoie jamais l'en-tête HTTP lors des requêtes sinon c'est grave
+        # configure le navi pour qu'il n'envoie jamais l'en-tête HTTP lors des requêtes sinon c'est grave
         response.headers["Referrer-Policy"] = "no-referrer"
-        # configure le navigateur pour bloquer tout script demandant un accès au micro/geolocalisation de l'user/ de manière non autorisé
+        # configure le navi pour bloquer tout script demandant un accès à l'user de manière non autorisé
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=()"
         return response
 
