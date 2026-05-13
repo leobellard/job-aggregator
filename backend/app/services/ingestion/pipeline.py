@@ -50,7 +50,7 @@ if __name__ == "__main__":
     async def test():
         summary = await run_ingestion_pipeline(max_pages=2)
         print(f"\n{'='*50}")
-        print(f"Pipeline Summary")
+        print("Pipeline Summary")
         print(f"{'='*50}")
         print(f"  Raw fetched:   {summary['raw_fetched']}")
         print(f"  EU kept:       {summary['eu_kept']}")
@@ -59,7 +59,7 @@ if __name__ == "__main__":
         print(f"{'='*50}")
 
         if summary["offers"]:
-            print(f"\nFirst offer ready to store:")
+            print("\nFirst offer ready to store:")
             o = summary["offers"][0]
             print(f"  {o['title']} @ {o['company_name']}")
             print(f"  {o['city']}, {o['country']} — {o['contract_type_unified']}")
