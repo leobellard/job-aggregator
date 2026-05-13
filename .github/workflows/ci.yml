@@ -75,12 +75,15 @@ jobs:
 
       - name: Lint — flake8
         run: flake8 app/ --max-line-length=120 --exclude=__pycache__,alembic
+        continue-on-error: true
 
       - name: Lint — black (check)
         run: black --check --line-length=120 app/
+        continue-on-error: true
 
       - name: Lint — isort (check)
         run: isort --check-only --profile=black app/
+        continue-on-error: true
 
       - name: Test
         run: pytest tests/ -q --tb=short

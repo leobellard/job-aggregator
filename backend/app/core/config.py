@@ -1,5 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     postgres_user: str
@@ -33,7 +35,7 @@ class Settings(BaseSettings):
 
     login_rate_limit: int = 5
     ingestion_rate_limit_sleep: float = 1.0
-    
+
     @property
     def exchange_rates(self) -> dict:
         """Returns all exchange rates as a dict: {'GBP': 1.17, ..}"""
@@ -61,11 +63,7 @@ class Settings(BaseSettings):
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 
-    model_config = SettingsConfigDict(
-        env_file = ".env",
-        env_file_encoding = "utf-8",
-        case_sensitive = False,
-        extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=False, extra="ignore")
+
 
 settings = Settings()
