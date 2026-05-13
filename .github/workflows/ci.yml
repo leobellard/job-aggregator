@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [feature/docker]
+    branches: [main]
   pull_request:
-    branches: [feature/docker]
+    branches: [main]
 
 jobs:
   backend:
@@ -75,15 +75,12 @@ jobs:
 
       - name: Lint — flake8
         run: flake8 app/ --max-line-length=120 --exclude=__pycache__,alembic
-        continue-on-error: true
 
       - name: Lint — black (check)
         run: black --check --line-length=120 app/
-        continue-on-error: true
 
       - name: Lint — isort (check)
         run: isort --check-only --profile=black app/
-        continue-on-error: true
 
       - name: Test
         run: pytest tests/ -q --tb=short
@@ -119,6 +116,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8000
 
+  # ── 3. Docker: smoke test (main only) ───────────────────────────────
   docker:
     name: Docker — smoke test
     runs-on: ubuntu-latest
