@@ -1,4 +1,8 @@
 alembic==1.18.4
+email-validator>=2.0.0
+fastapi-csrf-protect>=0.3.0
+loguru>=0.7.0
+prometheus-fastapi-instrumentator>=7.0.0
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.13.0
@@ -62,7 +66,6 @@ shellingham==1.5.4
 six==1.17.0
 slowapi==0.1.9
 SQLAlchemy==2.0.49
-starlette==1.0.0
 sumy==0.12.0
 sympy==1.14.0
 threadpoolctl==3.6.0
