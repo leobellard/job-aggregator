@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-from fastapi_csrf_protect import CsrfProtect
 from app.main import app
 
 client = TestClient(app)
