@@ -17,13 +17,13 @@ DB_NAME = os.getenv("DB_NAME")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://user:password@localhost:5432/jobdb"
+    "postgresql://monuser:monmotdepasse@localhost:5432/jobdb"
 )
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 
-class User(Base):
+class User(Base): # on reprend juste notre table quoi
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     firstname = Column(String, nullable=True)
@@ -62,14 +62,3 @@ def create_user(session, firstname, lastname, email, password, city):
 
 def verify_password(plain_password, hashed_password):
     return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
-
-
-
-
-
-
-
-
-
-
-
