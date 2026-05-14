@@ -205,10 +205,10 @@ export default function Home() {
         {/* Search bar */}
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="mx-auto mb-6 flex max-w-195 flex-col rounded-[28px] border border-border bg-surface p-1.5 shadow-(--sh-card) md:flex-row"
+          className="mx-auto mb-6 flex max-w-195 flex-col gap-2 rounded-2xl border border-border bg-surface p-3 shadow-(--sh-card) md:flex-row md:gap-0 md:rounded-[28px] md:p-1.5"
         >
           {/* Search input */}
-          <div className="flex h-12 min-w-0 flex-1 items-center gap-2 border-b border-border px-4.5 md:border-r md:border-b-0">
+          <div className="flex min-h-14 min-w-0 w-full items-center gap-2 rounded-xl border border-border px-4.5 md:h-12 md:min-h-0 md:w-auto md:flex-1 md:rounded-none md:border-0 md:border-r md:border-solid md:border-border">
             <svg
               width="14"
               height="14"
@@ -231,7 +231,7 @@ export default function Home() {
           </div>
 
           {/* Location select */}
-          <div className="flex h-12 min-w-0 flex-1 items-center gap-2 border-b border-border px-4.5 md:border-r md:border-b-0">
+          <div className="flex min-h-14 min-w-0 w-full items-center gap-2 rounded-xl border border-border px-4.5 md:h-12 md:min-h-0 md:w-auto md:flex-1 md:rounded-none md:border-0 md:border-l md:border-solid md:border-border">
             <svg
               width="14"
               height="14"
@@ -257,7 +257,7 @@ export default function Home() {
           {/* Submit button */}
           <button
             type="submit"
-            className="h-12 shrink-0 rounded-full border-none bg-accent px-7 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-accent-hover"
+            className="h-14 w-full shrink-0 rounded-xl border-none bg-accent px-7 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-accent-hover md:h-12 md:w-auto md:rounded-full"
           >
             Search
           </button>
