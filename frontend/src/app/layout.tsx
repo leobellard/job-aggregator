@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Syne, DM_Sans, JetBrains_Mono, Geist } from "next/font/google";
 import "./globals.css";
+import "flag-icons/css/flag-icons.min.css";
 import Navbar from "@/components/layout/Navbar";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});

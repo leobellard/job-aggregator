@@ -13,7 +13,7 @@ const FEATURED_OFFERS = [
     logo: "DT",
     logoBg: "#0061FF",
     location: "Paris",
-    flag: "🇫🇷",
+    flag: "fr",
     remote: "partial",
     contract: "CDI",
     salary: "65k-85k €",
@@ -30,7 +30,7 @@ const FEATURED_OFFERS = [
     logo: "AL",
     logoBg: "#F45D48",
     location: "Paris",
-    flag: "🇫🇷",
+    flag: "fr",
     remote: "full",
     contract: "CDI",
     salary: "55k-70k €",
@@ -47,7 +47,7 @@ const FEATURED_OFFERS = [
     logo: "DZ",
     logoBg: "#A238FF",
     location: "Paris",
-    flag: "🇫🇷",
+    flag: "fr",
     remote: "full",
     contract: "CDI",
     salary: "65k-80k €",
@@ -64,7 +64,7 @@ const FEATURED_OFFERS = [
     logo: "ZA",
     logoBg: "#FF6900",
     location: "Berlin",
-    flag: "🇩🇪",
+    flag: "de",
     remote: "partial",
     contract: "Stage",
     salary: "1 200€/mo",
@@ -81,7 +81,7 @@ const FEATURED_OFFERS = [
     logo: "MZ",
     logoBg: "#FF4F40",
     location: "London",
-    flag: "🇬🇧",
+    flag: "gb",
     remote: "full",
     contract: "CDI",
     salary: "£45k-£65k",
@@ -98,7 +98,7 @@ const FEATURED_OFFERS = [
     logo: "BK",
     logoBg: "#003580",
     location: "Amsterdam",
-    flag: "🇳🇱",
+    flag: "nl",
     remote: "onsite",
     contract: "Stage",
     salary: "800€/mo",
@@ -111,24 +111,24 @@ const FEATURED_OFFERS = [
 ] as const;
 
 const EU_COUNTRIES = [
-  { code: "FR", flag: "🇫🇷", name: "France" },
-  { code: "DE", flag: "🇩🇪", name: "Germany" },
-  { code: "NL", flag: "🇳🇱", name: "Netherlands" },
-  { code: "BE", flag: "🇧🇪", name: "Belgium" },
-  { code: "ES", flag: "🇪🇸", name: "Spain" },
-  { code: "PT", flag: "🇵🇹", name: "Portugal" },
-  { code: "PL", flag: "🇵🇱", name: "Poland" },
-  { code: "GB", flag: "🇬🇧", name: "United Kingdom" },
-  { code: "SE", flag: "🇸🇪", name: "Sweden" },
-  { code: "IT", flag: "🇮🇹", name: "Italy" },
-  { code: "CH", flag: "🇨🇭", name: "Switzerland" },
-  { code: "IE", flag: "🇮🇪", name: "Ireland" },
-  { code: "DK", flag: "🇩🇰", name: "Denmark" },
-  { code: "FI", flag: "🇫🇮", name: "Finland" },
-  { code: "NO", flag: "🇳🇴", name: "Norway" },
-  { code: "AT", flag: "🇦🇹", name: "Austria" },
-  { code: "CZ", flag: "🇨🇿", name: "Czechia" },
-  { code: "RO", flag: "🇷🇴", name: "Romania" },
+  { code: "fr", name: "France" },
+  { code: "de", name: "Germany" },
+  { code: "nl", name: "Netherlands" },
+  { code: "be", name: "Belgium" },
+  { code: "es", name: "Spain" },
+  { code: "pt", name: "Portugal" },
+  { code: "pl", name: "Poland" },
+  { code: "gb", name: "United Kingdom" },
+  { code: "se", name: "Sweden" },
+  { code: "it", name: "Italy" },
+  { code: "ch", name: "Switzerland" },
+  { code: "ie", name: "Ireland" },
+  { code: "dk", name: "Denmark" },
+  { code: "fi", name: "Finland" },
+  { code: "no", name: "Norway" },
+  { code: "at", name: "Austria" },
+  { code: "cz", name: "Czechia" },
+  { code: "ro", name: "Romania" },
 ];
 
 const WHY_ITEMS = [
@@ -190,11 +190,9 @@ export default function Home() {
             <span
               key={country.code}
               title={country.name}
-              className="text-[22px] leading-none"
+              className={`fi fi-${country.code} text-[22px] leading-none`}
               style={{ filter: "saturate(1.1)" }}
-            >
-              {country.flag}
-            </span>
+            />
           ))}
 
           <span className="ml-2.5 rounded-full bg-accent-light px-2.5 py-1 font-mono text-[12px] font-medium text-accent">

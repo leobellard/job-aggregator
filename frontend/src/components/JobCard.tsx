@@ -107,7 +107,7 @@ export default function JobCard({
             {offer.company}
           </span>
           <span className="flex items-center gap-1.5 font-sans text-[12px] text-muted">
-            {offer.flag} {offer.location}
+            <span className={`fi fi-${offer.flag}`} /> {offer.location}
           </span>
         </div>
       </div>
