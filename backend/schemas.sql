@@ -6,13 +6,16 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     city VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 
 
 CREATE TABLE IF NOT EXISTS user_profiles (
     user_id INT PRIMARY KEY,
-    age INT,
+    age INT CHECK (age IS NULL OR (age >= 16 AND age <= 100)),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -35,14 +38,12 @@ CREATE TABLE IF NOT EXISTS user_skills (
 
 
 
-
 ---------------------PROFESSIONS-----------------------------------
 CREATE TABLE IF NOT EXISTS professions (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) UNIQUE NOT NULL
 );
 ---------------------PROFESSIONS-----------------------------------
-
 
 
 
@@ -57,14 +58,12 @@ CREATE TABLE IF NOT EXISTS companies (
 
 
 
-
 ---------------------CITY-----------------------------------
 CREATE TABLE IF NOT EXISTS cities (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) UNIQUE NOT NULL
 );
 ---------------------CITY-----------------------------------
-
 
 
 
@@ -83,20 +82,26 @@ CREATE TABLE IF NOT EXISTS offers (
     contract_type_raw VARCHAR(255),
     contract_type_unified VARCHAR(255),
     remote_type VARCHAR(255),
-    salary_min_original INT,
-    salary_max_original INT,
+    salary_min_original INT CHECK (salary_min_original IS NULL OR salary_min_original >= 0),
+    salary_max_original INT CHECK (salary_max_original IS NULL OR salary_max_original >= 0),
     original_currency VARCHAR(10),
-    salary_min_eur INT,
-    salary_max_eur INT,
-    experience_years INT,
+    salary_min_eur INT CHECK (salary_min_eur IS NULL OR salary_min_eur >= 0),
+    salary_max_eur INT CHECK (salary_max_eur IS NULL OR salary_max_eur >= 0),
+    experience_years INT CHECK (experience_years IS NULL OR experience_years >= 0),
     tech_stack TEXT[],
     posted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     ai_summary TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     is_duplicate BOOLEAN DEFAULT FALSE,
-    eu_work_permit_required BOOLEAN DEFAULT FALSE
+    eu_work_permit_required BOOLEAN DEFAULT FALSE,
+    CONSTRAINT salary_range_valid CHECK (
+        salary_min_eur IS NULL OR salary_max_eur IS NULL OR salary_max_eur >= salary_min_eur
+    )
 );
+
+CREATE INDEX IF NOT EXISTS idx_offers_active ON offers(is_active, is_duplicate);
+CREATE INDEX IF NOT EXISTS idx_offers_location ON offers(city, country);
 ---------------------OFFERS-----------------------------------
 
 
@@ -115,7 +120,6 @@ CREATE TYPE application_status AS ENUM (
 
 
 
-
 ---------------------APPLICATION CV-----------------------------------
 CREATE TABLE IF NOT EXISTS applications (
     id SERIAL PRIMARY KEY,
@@ -127,8 +131,10 @@ CREATE TABLE IF NOT EXISTS applications (
     FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE,
     UNIQUE (user_id, offer_id)
 );
----------------------APPLICATION CV-----------------------------------
 
+
+CREATE INDEX IF NOT EXISTS idx_applications_user ON applications(user_id);
+---------------------APPLICATION CV-----------------------------------
 
 
 
@@ -143,7 +149,6 @@ CREATE TABLE IF NOT EXISTS technologies (
 
 
 
-
 ---------------------TECHNOLOGIES OFFERS-----------------------------------
 CREATE TABLE IF NOT EXISTS offers_technologies (
     technology_id INT,
@@ -153,7 +158,6 @@ CREATE TABLE IF NOT EXISTS offers_technologies (
     FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE
 );
 ---------------------TECHNOLOGIES OFFERS-----------------------------------
-
 
 
 
@@ -172,7 +176,6 @@ CREATE TABLE IF NOT EXISTS board (
 
 
 
-
 ---------------------BOARD-OFFERS----------------------------------
 CREATE TABLE IF NOT EXISTS board_offers (
     board_id INT,
@@ -182,7 +185,6 @@ CREATE TABLE IF NOT EXISTS board_offers (
     FOREIGN KEY (offer_id) REFERENCES offers(id) ON DELETE CASCADE
 );
 ---------------------BOARD-OFFERS----------------------------------
-
 
 
 
@@ -197,17 +199,4 @@ CREATE TABLE IF NOT EXISTS chatbot_messages (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
----------------------BOT-----------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
+---------------------BOT--------------------------------
