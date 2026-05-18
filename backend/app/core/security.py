@@ -49,9 +49,9 @@ class SecureHeadersMiddleware(BaseHTTPMiddleware): # each API response, put secu
         response.headers["X-XSS-Protection"] = "1; mode=block"
         # Strict Transport Security (HSTS)/ apply connexions HTTPS for web-site for 2 years
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
-        # configure le navi pour qu'il n'envoie jamais l'en-tête HTTP lors des requêtes sinon c'est grave
+        # Configure the browser to never send HTTP headers in requests
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        # configure le navi pour bloquer tout script demandant un accès à l'user de manière non autorisé
+        # configure the browser to block all script asking access to the user in an unauthorized way.
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
         # load and execute what i authorize
         response.headers["Content-Security-Policy"] = (
