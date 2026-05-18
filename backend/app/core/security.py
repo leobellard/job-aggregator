@@ -109,7 +109,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("JWT_ACCESS_TOKEN_EXPIRE_MINUTE
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.environ.get("JWT_REFRESH_TOKEN_EXPIRE_DAYS", 7))
 
 
-def create_token(user_id: int, username: str, role: str = "user") -> str:
+def create_token(user_id: str, username: str, role: str = "user") -> str:
     # use real time
     now = datetime.datetime.now(datetime.timezone.utc)
     # composition of jwt
