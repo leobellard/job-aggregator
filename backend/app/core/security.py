@@ -9,7 +9,7 @@ from slowapi import Limiter
 from fastapi import Response
 from typing import Annotated
 from passlib.context import CryptContext
-from fastapi.responses import JSONResponse # FastAPI framework used for the creation of API RESTFUL high performance
+from fastapi.responses import JSONResponse
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded # limit the debit thanks to the fonctionnalities
 from fastapi_csrf_protect import CsrfProtect # protect package JSON against attack XCSRF

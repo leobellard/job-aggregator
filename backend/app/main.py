@@ -1,5 +1,5 @@
 import os
-from fastapi.responses import JSONResponse # le fastAPI framework pour la création de API RESTFUL haute perf
+from fastapi.responses import JSONResponse # FastAPI framework used for the creation of API RESTFUL high performance
 from slowapi.errors import RateLimitExceeded # beh limite le débit grace a des fonctionnalité
 from app.routes import auth, offers, users, admin
 from fastapi.middleware.cors import CORSMiddleware
