@@ -1,16 +1,16 @@
 import os
 from fastapi.responses import JSONResponse # FastAPI framework used for the creation of API RESTFUL high performance
-from slowapi.errors import RateLimitExceeded # beh limite le débit grace a des fonctionnalité
+from slowapi.errors import RateLimitExceeded # limit the debit thanks to the functionalities
 from app.routes import auth, offers, users, admin
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Request, Depends, HTTPException
 from fastapi_csrf_protect.exceptions import CsrfProtectError
-from prometheus_fastapi_instrumentator import Instrumentator # track automatikment les perf clès
+from prometheus_fastapi_instrumentator import Instrumentator # auto track performance key
 from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
 from app.core.security import SecureHeadersMiddleware, limiter, logger
 
 
-# instance de l'app
+# instance of App
 app = FastAPI(
     title="PLIM Europe",
     version="0.1.0",
@@ -50,15 +50,15 @@ app = FastAPI(
 )
 
 
-# principe de CORS permet à notre API d'être appelé depuis d'autre domaine secur
+# Callback the API on others domains secures
 app.add_middleware(CORSMiddleware,
-    # en gros le front peut uniquement l'appeler
+    # only front can call
     allow_origins=[os.environ.get("BACKEND_CORS_ORIGINS", "http://localhost:3000")],
     # donne l'envoie de cookie et d'authen util pour le JWT
     allow_credentials=True,
-    # autorise tout le CRUD
+    # authorize all CRUD
     allow_methods=["*"],
-    # autorise tout les header HTTP
+    # authorize all header HTTP
     allow_headers=["*"],
 )
 
@@ -73,11 +73,11 @@ Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_sch
 @app.exception_handler(CsrfProtectError)
 async def csrf_exception_handler(request: Request, exc: CsrfProtectError):
     logger.warning(f"CSRF error: {exc.message}")
-    # client reçoit une erreur nous son erreur++
+    # we receive a better error of the client
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
 
-# si limite de requete dépassé, la réponse varie
+# if request limit is over, response change
 @app.exception_handler(RateLimitExceeded)
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(status_code=429, content={"detail": "Trop de requêtes, réessaie plus tard."})
@@ -102,7 +102,7 @@ app.include_router(admin.router)
 
 @app.lifespan("startup")
 def init_db():
-    from app.models import Offer, User  # noqa: F401 — registers models on Base
+    from app.models import Offer, User
     from app.core.database import Base, engine
     Base.metadata.create_all(bind=engine)
 
