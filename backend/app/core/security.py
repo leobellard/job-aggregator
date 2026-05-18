@@ -1,24 +1,15 @@
 import os
 import jwt
 import bcrypt
-import secrets
 import datetime
-import requests
 from loguru import logger
 from slowapi import Limiter
-from fastapi import Response
+from fastapi import Response, Request, Depends, HTTPException, status
 from typing import Annotated
-from passlib.context import CryptContext
-from fastapi.responses import JSONResponse
 from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
-from fastapi_csrf_protect import CsrfProtect # protect package JSON against attack XCSRF
+from fastapi_csrf_protect import CsrfProtect
 from pydantic import BaseModel, EmailStr, Field
-from fastapi import Depends, HTTPException, status
-from fastapi import FastAPI, Request, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
-from fastapi_csrf_protect.exceptions import CsrfProtectError
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 # don't stock the same value
 logger.add(
@@ -63,8 +54,6 @@ class SecureHeadersMiddleware(BaseHTTPMiddleware): # each API response, put secu
             "frame-ancestors 'none'; "
             "base-uri 'self';"
         )
-        # stock the token
-        response.set_cookie(key="token", value="jwt", httponly=True, secure=True, samesite="Strict")
         return response
 
 
@@ -90,14 +79,13 @@ def get_csrf_config():
 limiter = Limiter(key_func=get_remote_address)
 
 
-def hash_password(plain_password: str) -> bytes:
-    password = plain_password.encode("utf-8")
+def hash_password(plain_password: str) -> str:
     salt = bcrypt.gensalt(rounds=12)
-    return bcrypt.hashpw(password, salt)
+    return bcrypt.hashpw(plain_password.encode("utf-8"), salt).decode("utf-8")
 
 
-def verify_password(plain_password: str, hashed: bytes) -> bool:
-    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed)
+def verify_password(plain_password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed.encode("utf-8"))
 
 
 class UserRegister(BaseModel):
@@ -155,12 +143,11 @@ def decode_token(token: str) -> dict:
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token invalide.")
 
-# (Bearer) read signatures(authorisation)
-bearer_scheme = HTTPBearer()
-
-
-def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> dict:
-    return decode_token(credentials.credentials)
+def get_current_user(request: Request) -> dict:
+    token = request.cookies.get("token")
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Non authentifié.")
+    return decode_token(token)
 
 
 def require_role(required_role: str):
