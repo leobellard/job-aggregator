@@ -11,7 +11,7 @@ from typing import Annotated
 from passlib.context import CryptContext
 from fastapi.responses import JSONResponse
 from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded # limit the debit thanks to the fonctionnalities
+from slowapi.errors import RateLimitExceeded
 from fastapi_csrf_protect import CsrfProtect # protect package JSON against attack XCSRF
 from pydantic import BaseModel, EmailStr, Field
 from fastapi import Depends, HTTPException, status
@@ -20,7 +20,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi_csrf_protect.exceptions import CsrfProtectError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
-# durée de conservation. histoire de ne pas garder la même valeur
+# don't stock the same value
 logger.add(
     "logs/api.log",
     rotation="1 week",
@@ -28,7 +28,7 @@ logger.add(
     level="INFO"
 )
 
-# enregistre les log avec une rotation et une rétention(conservation/stockage/purge)
+# saves logs with rotation and retention(conservation/storage/purge)
 logger.add(
     "logs/audit.log",
     rotation="1 week",
@@ -38,22 +38,22 @@ logger.add(
 )
 
 
-class SecureHeadersMiddleware(BaseHTTPMiddleware): # chak réponse API il met des en-tete sécurisé
+class SecureHeadersMiddleware(BaseHTTPMiddleware): # each API response, put secure header
     async def dispatch(self, request: Request, call_next):
         response: Response = await call_next(request)
-        # en-tête HTTP sécurité dis au navi de ne pas effectuer de /sniffing/(deviner le type de fichier) et respecter le contenu dans le Content-Type.
+        # Prevents browsers from MIME-sniffing and forces them to respect the declared Content-Type header.
         response.headers["X-Content-Type-Options"] = "nosniff"
         # demande au navi Web d'interdire strictement le rendu de la page à l'intérieur de tout cadre, iframe, objet ou élément d'intégration, peut importe l'origine
         response.headers["X-Frame-Options"] = "DENY"
         # si une attaque type XSS réfléchie est détectée, la page est bloqué entierement
         response.headers["X-XSS-Protection"] = "1; mode=block"
-        # le Strict Transport Security (HSTS)/ appliquer les connexions HTTPS pour le site Web/sous-domaines pendant deux ans
+        # Strict Transport Security (HSTS)/ apply connexions HTTPS for web-site for 2 years
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
         # configure le navi pour qu'il n'envoie jamais l'en-tête HTTP lors des requêtes sinon c'est grave
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         # configure le navi pour bloquer tout script demandant un accès à l'user de manière non autorisé
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
-        # charge et execute que ce que j’autorise.
+        # load and execute what i authorize
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "script-src 'self'; "
@@ -63,7 +63,7 @@ class SecureHeadersMiddleware(BaseHTTPMiddleware): # chak réponse API il met de
             "frame-ancestors 'none'; "
             "base-uri 'self';"
         )
-        # stok ce token de manière secur
+        # stock the token
         response.set_cookie(key="token", value="jwt", httponly=True, secure=True, samesite="Strict")
         return response
 
@@ -81,7 +81,7 @@ class CsrfSettings(BaseModel):
     secret_key: str = os.environ.get("JWT_SECRET", "changeme-set-JWT_SECRET-in-env")
 
 
-# protection CSRF(Cross-Site Request Forgery) de l'app
+# protection CSRF(Cross-Site Request Forgery) of APP
 @CsrfProtect.load_config
 def get_csrf_config():
     return CsrfSettings()
@@ -101,12 +101,11 @@ def verify_password(plain_password: str, hashed: bytes) -> bool:
 
 
 class UserRegister(BaseModel):
-    # constr n'est pas accepté
     firstname: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
     # Annotated = attache des info supp à un type en particulier
     lastname: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
     email: EmailStr
-    # field fait validé ce qu'annoted donne si ça ne respecte pas beh error
+    # field valid what annoted give if not respected, give an error
     password: Annotated[str, Field(min_length=12, max_length=128, pattern=r"^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).+$")]
     city: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
 
@@ -116,16 +115,16 @@ if not secret_key:
     raise ValueError("it must be in environement")
 
 ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS512")
-# Expiration du token à 1h peut réduire à voir
+# Expiration of token at 1h
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", 60))
-# token reset tout les 1 semaine
+# reset token every 1 week
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.environ.get("JWT_REFRESH_TOKEN_EXPIRE_DAYS", 7))
 
 
 def create_token(user_id: int, username: str, role: str = "user") -> str:
-    # récup le temps actuel réel (util pour token)
+    # use real time
     now = datetime.datetime.now(datetime.timezone.utc)
-    # de quoi sera composé le jwt
+    # composition of jwt
     payload = {
         "user_id": user_id,
         "username": username,
@@ -136,7 +135,7 @@ def create_token(user_id: int, username: str, role: str = "user") -> str:
     return jwt.encode(payload, secret_key, algorithm=ALGORITHM)
 
 
-# même chose d'au-dessus mais refresh
+# same as above, but refresh the token
 def create_refresh_token(user_id: int) -> str:
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
@@ -156,7 +155,7 @@ def decode_token(token: str) -> dict:
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token invalide.")
 
-# l'ours(Bearer) permet de lire les signatures(authorisation)
+# (Bearer) read signatures(authorisation)
 bearer_scheme = HTTPBearer()
 
 
