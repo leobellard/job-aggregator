@@ -100,7 +100,7 @@ app.include_router(users.router)
 app.include_router(admin.router)
 
 
-@app.on_event("startup")
+@app.lifespan("startup")
 def init_db():
     from app.database_call import Base, engine
     # Se base sur les table déjà existante
