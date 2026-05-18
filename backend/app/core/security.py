@@ -43,9 +43,9 @@ class SecureHeadersMiddleware(BaseHTTPMiddleware): # each API response, put secu
         response: Response = await call_next(request)
         # Prevents browsers from MIME-sniffing and forces them to respect the declared Content-Type header.
         response.headers["X-Content-Type-Options"] = "nosniff"
-        # demande au navi Web d'interdire strictement le rendu de la page à l'intérieur de tout cadre, iframe, objet ou élément d'intégration, peut importe l'origine
+        # Prevents the webpage from being displayed inside any frame, iframe, object, or embed element, regardless of origin, blocking all framing attempts.
         response.headers["X-Frame-Options"] = "DENY"
-        # si une attaque type XSS réfléchie est détectée, la page est bloqué entierement
+        # If a reflected XSS attack is detected, the page is completely blocked
         response.headers["X-XSS-Protection"] = "1; mode=block"
         # Strict Transport Security (HSTS)/ apply connexions HTTPS for web-site for 2 years
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
