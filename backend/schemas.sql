@@ -1,38 +1,19 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 ---------------------USER-----------------------------------
 CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    firstname VARCHAR(255) NOT NULL,
-    lastname VARCHAR(255) NOT NULL,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
-    city VARCHAR(255) NOT NULL,
-    role VARCHAR(50) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+    preferred_stack TEXT[] NOT NULL DEFAULT '{}',
+    preferred_contract_types TEXT[] NOT NULL DEFAULT '{}',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
+    
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-
-
-CREATE TABLE IF NOT EXISTS user_profiles (
-    user_id INT PRIMARY KEY,
-    age INT CHECK (age IS NULL OR (age >= 16 AND age <= 100)),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-
-CREATE TABLE IF NOT EXISTS skills (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
-);
-
-
-CREATE TABLE IF NOT EXISTS user_skills (
-    user_id INT,
-    skill_id INT,
-    PRIMARY KEY (user_id, skill_id),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (skill_id) REFERENCES skills(id) ON DELETE CASCADE
-);
 ---------------------USER-----------------------------------
 
 
@@ -123,7 +104,7 @@ CREATE TYPE application_status AS ENUM (
 ---------------------APPLICATION CV-----------------------------------
 CREATE TABLE IF NOT EXISTS applications (
     id SERIAL PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_id UUID NOT NULL,
     offer_id INT NOT NULL,
     status application_status DEFAULT 'saved',
     applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -165,7 +146,7 @@ CREATE TABLE IF NOT EXISTS offers_technologies (
 ---------------------BOARD-----------------------------------
 CREATE TABLE IF NOT EXISTS board (
     id SERIAL PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_id UUID NOT NULL,
     title VARCHAR(255) NOT NULL,
     color VARCHAR(50) DEFAULT '#cfcfcf',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -192,7 +173,7 @@ CREATE TABLE IF NOT EXISTS board_offers (
 ---------------------BOT-----------------------------------
 CREATE TABLE IF NOT EXISTS chatbot_messages (
     id SERIAL PRIMARY KEY,
-    user_id INT,
+    user_id UUID,
     message TEXT,
     is_bot BOOLEAN,
     firstname VARCHAR(255) NOT NULL,
