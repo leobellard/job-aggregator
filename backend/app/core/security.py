@@ -102,7 +102,7 @@ def verify_password(plain_password: str, hashed: bytes) -> bool:
 
 class UserRegister(BaseModel):
     firstname: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
-    # Annotated = attache des info supp à un type en particulier
+    # Annotated = attach supplements informations at a particular type
     lastname: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
     email: EmailStr
     # field valid what annoted give if not respected, give an error
