@@ -8,6 +8,7 @@ from fastapi_csrf_protect.exceptions import CsrfProtectError
 from prometheus_fastapi_instrumentator import Instrumentator # auto track performance key
 from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
 from app.core.security import SecureHeadersMiddleware, limiter, logger
+from app.middleware.error_handler import global_error_handler
 
 
 # instance of App
@@ -93,6 +94,7 @@ async def internal_error(request: Request, exc: Exception):
     logger.error(f"Erreur interne: {exc}")
     return JSONResponse(status_code=500, content={"detail": "Erreur interne du serveur."})
 
+app.add_exception_handler(Exception, global_error_handler)
 
 app.include_router(auth.router)
 app.include_router(offers.router)
