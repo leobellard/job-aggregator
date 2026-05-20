@@ -8,7 +8,7 @@ from fastapi import Response, Request, Depends, HTTPException, status
 from typing import Annotated
 from slowapi.util import get_remote_address
 from fastapi_csrf_protect import CsrfProtect
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # don't stock the same value
@@ -90,12 +90,26 @@ def verify_password(plain_password: str, hashed: str) -> bool:
 
 class UserRegister(BaseModel):
     firstname: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
-    # Annotated = attach supplements informations at a particular type
     lastname: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
     email: EmailStr
-    # field valid what annoted give if not respected, give an error
-    password: Annotated[str, Field(min_length=12, max_length=128, pattern=r"^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).+$")]
+    password: Annotated[str, Field(min_length=12, max_length=128)]
     city: Annotated[str, Field(min_length=2, max_length=50, pattern=r"^[a-zA-ZÀ-ÿ\s\-']+$")]
+
+    @field_validator("password")
+    @classmethod
+    def password_complexity(cls, v: str) -> str:
+        errors = []
+        if not any(c.isupper() for c in v):
+            errors.append("one uppercase letter")
+        if not any(c.islower() for c in v):
+            errors.append("one lowercase letter")
+        if not any(c.isdigit() for c in v):
+            errors.append("one digit")
+        if not any(c in "@$!%*?&" for c in v):
+            errors.append("one special character (@$!%*?&)")
+        if errors:
+            raise ValueError(f"Password must contain at least: {', '.join(errors)}")
+        return v
 
 
 secret_key = os.environ.get("JWT_SECRET")
