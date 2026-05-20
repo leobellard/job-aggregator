@@ -236,7 +236,7 @@ function IngestionTab({
 
   const fmt = (d: Date) => d.toTimeString().slice(0, 8);
 
-  const triggerIngestion = () => {
+  const triggerIngestion = async () => {
     if (running) return;
     setRunning(true);
     setLogs((prev) => [
@@ -244,24 +244,34 @@ function IngestionTab({
       { ts: fmt(new Date()), lvl: "INFO", msg: "ingestion.start source=welovedevs trigger=manual" },
     ]);
 
-    const seq: Omit<LogEntry, "ts">[] = [
-      { lvl: "INFO", msg: "auth.token refresh ok" },
-      { lvl: "INFO", msg: "fetch.page=1 received=50 elapsed=1.8s" },
-      { lvl: "INFO", msg: "ai.summarize batch=18 model=haiku-4.5" },
-      { lvl: "INFO", msg: "db.upsert inserted=12 updated=38" },
-      { lvl: "INFO", msg: "ingestion.complete total=1255 new=12 updated=38" },
-    ];
+    try {
+      const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+      const res = await fetch(`${BASE_URL}/admin/ingest`, {
+        method: "POST",
+        credentials: "include",
+      });
 
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i >= seq.length) {
-        clearInterval(interval);
-        setRunning(false);
-        return;
+      if (res.ok) {
+        const data = await res.json();
+        setLogs((prev) => [
+          ...prev,
+          { ts: fmt(new Date()), lvl: "INFO", msg: `ingestion.accepted status=${data.status} max_pages=${data.max_pages}` },
+          { ts: fmt(new Date()), lvl: "INFO", msg: "pipeline running in background — check logs for progress" },
+        ]);
+      } else {
+        setLogs((prev) => [
+          ...prev,
+          { ts: fmt(new Date()), lvl: "ERROR", msg: `ingestion.failed http=${res.status} — are you logged in as admin?` },
+        ]);
       }
-      setLogs((prev) => [...prev, { ts: fmt(new Date()), ...seq[i] }]);
-      i++;
-    }, 700);
+    } catch (err) {
+      setLogs((prev) => [
+        ...prev,
+        { ts: fmt(new Date()), lvl: "ERROR", msg: `ingestion.error — ${err instanceof Error ? err.message : "network error"}` },
+      ]);
+    } finally {
+      setRunning(false);
+    }
   };
 
   return (
