@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS cities (
 
 ---------------------OFFERS-----------------------------------
 CREATE TABLE IF NOT EXISTS offers (
-    id SERIAL PRIMARY KEY,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     external_id VARCHAR(255) UNIQUE,
     source VARCHAR(255) NOT NULL,
     title VARCHAR(255) NOT NULL,
@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS offers (
     tech_stack TEXT[],
     posted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ingested_at TIMESTAMP NOT NULL DEFAULT NOW(),
     ai_summary TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     is_duplicate BOOLEAN DEFAULT FALSE,

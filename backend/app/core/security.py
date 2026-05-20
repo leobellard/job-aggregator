@@ -1,6 +1,7 @@
 import os
-import jwt
 import bcrypt
+from jose import jwt
+from jose.exceptions import JWTError, ExpiredSignatureError
 import datetime
 from loguru import logger
 from slowapi import Limiter
@@ -152,9 +153,9 @@ def create_refresh_token(user_id: int) -> str:
 def decode_token(token: str) -> dict:
     try:
         return jwt.decode(token, secret_key, algorithms=[ALGORITHM])
-    except jwt.ExpiredSignatureError:
+    except ExpiredSignatureError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expiré.")
-    except jwt.InvalidTokenError:
+    except JWTError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token invalide.")
 
 def get_current_user(request: Request) -> dict:

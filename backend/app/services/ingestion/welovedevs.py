@@ -54,15 +54,16 @@ class WeLoveDevsClient:
                 logger.error(f"Network error fetching page {page}: {e}")
                 return []
 
-    async def fetch_all_offers(self, max_pages: int = 10) -> list[dict]:
+    async def fetch_all_offers(self, max_pages: int = 10, page_size: int = 50) -> list[dict]:
         """
         Fetch multiple pages of offers with 1 second sleep between each.
-        max_pages=10 means max 500 offers per ingestion run
+        max_pages=10, page_size=50 means up to 500 offers per ingestion run.
+        A larger page_size is required to reach non-French EU offers in the API ordering.
         """
         all_offers = []
 
         for page in range(0, max_pages):
-            offers = await self.fetch_offers(page=page)
+            offers = await self.fetch_offers(page=page, limit=page_size)
 
             if not offers:
                 logger.info(f"No more offers at page {page}. Stopping.")

@@ -14,7 +14,10 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
-    throw new Error((error as { error?: string })?.error ?? `HTTP ${res.status}`);
+    const msg = (error as { detail?: string; error?: string })?.detail
+      ?? (error as { detail?: string; error?: string })?.error
+      ?? `HTTP ${res.status}`;
+    throw new Error(msg);
   }
 
   if (res.status === 204) return null as T;

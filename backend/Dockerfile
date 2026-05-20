@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements.txt .
 RUN python3.11 -m venv /app/.venv && \
-    /app/.venv/bin/pip install --no-cache-dir -r requirements.txt
+    /app/.venv/bin/pip install --no-cache-dir --timeout 300 --retries 5 -r requirements.txt
 
 COPY . .
 

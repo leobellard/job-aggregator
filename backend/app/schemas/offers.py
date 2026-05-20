@@ -1,11 +1,12 @@
 from datetime import datetime
 from typing import Optional
+from uuid import UUID
 
 from pydantic import BaseModel
 
 
 class OfferResponse(BaseModel):
-    id: str
+    id: UUID
     external_id: str
     source: str
     title: str

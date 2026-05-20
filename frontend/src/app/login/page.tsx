@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { authApi } from '@/lib/api'
 
 const avatars = [
   { initials: 'MS', bg: '#6366F1' },
@@ -24,11 +26,14 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 export default function LoginPage() {
+  const router = useRouter()
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
   const [password, setPassword] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [apiError, setApiError] = useState('')
+  const [loading, setLoading] = useState(false)
 
   function validateEmail(value: string) {
     if (!value.trim()) return 'Email is required'
@@ -36,12 +41,24 @@ export default function LoginPage() {
     return ''
   }
 
-  function handleSubmit(e: React.SyntheticEvent) {
+  async function handleSubmit(e: React.SyntheticEvent) {
     e.preventDefault()
     const eErr = validateEmail(email)
     const pErr = !password ? 'Password is required' : ''
     setEmailError(eErr)
     setPasswordError(pErr)
+    if (eErr || pErr) return
+
+    setLoading(true)
+    setApiError('')
+    try {
+      await authApi.login({ email, password })
+      router.push('/jobs')
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : 'Login failed')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -169,11 +186,14 @@ export default function LoginPage() {
               {passwordError && <p className="text-caption text-red-500 m-0">{passwordError}</p>}
             </div>
 
+            {apiError && <p className="text-caption text-red-500 m-0 text-center">{apiError}</p>}
+
             <button
               type="submit"
-              className="text-body-s font-semibold flex items-center justify-center gap-2 w-full h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer mt-2 transition-colors"
+              disabled={loading}
+              className="text-body-s font-semibold flex items-center justify-center gap-2 w-full h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer mt-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Sign in →
+              {loading ? 'Signing in…' : 'Sign in →'}
             </button>
           </form>
 
