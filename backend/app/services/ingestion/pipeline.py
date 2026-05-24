@@ -1,8 +1,11 @@
 import asyncio
 import logging
 
+from app.core.database import SessionLocal
 from app.services.ingestion.geo_filter import filter_eu_offers
 from app.services.ingestion.normaliser import normalise_offers
+from app.services.ingestion.save import save_offers
+from app.services.ingestion.state import ingestion_state
 from app.services.ingestion.welovedevs import WeLoveDevsClient
 from app.services.summarizer import summarize
 
@@ -10,66 +13,56 @@ logger = logging.getLogger(__name__)
 
 
 async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
-    """
-    Full ingestion pipeline:
-    1 Fetch raw offers from WeLoveDevs
-    2 Filter to EU only
-    3 Normalise all fields
-    4 Summarize descriptions with local AI model
-    5 Return results
-    """
+    ingestion_state.start()
 
-    logger.info("Starting ingestion pipeline...")
+    try:
+        ingestion_state.log("INFO", f"fetch.begin max_pages={max_pages} source=welovedevs")
+        client = WeLoveDevsClient()
+        raw_offers = await client.fetch_all_offers(max_pages=max_pages)
+        ingestion_state.log("INFO", f"fetch.complete total={len(raw_offers)} offers retrieved")
 
-    client = WeLoveDevsClient()
-    raw_offers = await client.fetch_all_offers(max_pages=max_pages)
-    logger.info(f"Step 1 complete - fetched {len(raw_offers)} raw offers")
+        ingestion_state.log("INFO", "filter.begin applying EU country filter")
+        eu_offers, rejected_count = filter_eu_offers(raw_offers)
+        ingestion_state.log("INFO", f"filter.complete eu_kept={len(eu_offers)} rejected={rejected_count}")
 
-    eu_offers, rejected_count = filter_eu_offers(raw_offers)
-    logger.info(f"Step 2 complete - len {len(eu_offers)} EU offers, {rejected_count} rejected")
+        ingestion_state.log("INFO", "normalise.begin standardising fields and converting currencies")
+        normalised = normalise_offers(eu_offers)
+        ingestion_state.log("INFO", f"normalise.complete count={len(normalised)}")
 
-    normalised = normalise_offers(eu_offers)
-    logger.info(f"Step 3 complete - {len(normalised)} offer normalised")
+        ingestion_state.log("INFO", "ai_summary.begin generating summaries")
+        for offer in normalised:
+            offer["ai_summary"] = await asyncio.to_thread(
+                summarize,
+                offer.get("description", "")
+            )
+        ingestion_state.log("INFO", "ai_summary.complete summaries generated")
 
-    for offer in normalised:
-        offer["ai_summary"] = await asyncio.to_thread(summarize, offer.get("description", ""))
-    logger.info(f"Step 4 complete - summaries generated")
+        ingestion_state.log("INFO", "db.begin upserting offers")
+        db = SessionLocal()
+        try:
+            save_summary = save_offers(normalised, db)
+        finally:
+            db.close()
 
-    summary = {
-        "raw_fetched": len(raw_offers),
-        "eu_kept": len(eu_offers),
-        "eu_rejected": rejected_count,
-        "normalised": len(normalised),
-        "offers": normalised,
-    }
+        ingestion_state.log(
+            "INFO",
+            f"db.complete inserted={save_summary['inserted']} updated={save_summary['updated']}"
+        )
 
-    logger.info(
-        "Pipeline complete"
-        f"{summary['normalised']} offers ready to store"
-        f"{summary['eu_rejected']} non eu rejected"
-    )
-    return summary
+        summary = {
+            "raw_fetched": len(raw_offers),
+            "eu_kept": len(eu_offers),
+            "eu_rejected": rejected_count,
+            "normalised": len(normalised),
+            "db_inserted": save_summary["inserted"],
+            "db_updated": save_summary["updated"],
+        }
 
+        ingestion_state.finish(summary)
+        logger.info(f"Pipeline complete — {summary}")
+        return summary
 
-if __name__ == "__main__":
-    import asyncio
-
-    async def test():
-        summary = await run_ingestion_pipeline(max_pages=2)
-        print(f"\n{'='*50}")
-        print("Pipeline Summary")
-        print(f"{'='*50}")
-        print(f"  Raw fetched:   {summary['raw_fetched']}")
-        print(f"  EU kept:       {summary['eu_kept']}")
-        print(f"  EU rejected:   {summary['eu_rejected']}")
-        print(f"  Normalised:    {summary['normalised']}")
-        print(f"{'='*50}")
-
-        if summary["offers"]:
-            print("\nFirst offer ready to store:")
-            o = summary["offers"][0]
-            print(f"  {o['title']} @ {o['company_name']}")
-            print(f"  {o['city']}, {o['country']} — {o['contract_type_unified']}")
-            print(f"  Stack: {o['tech_stack'][:3]}")
-
-    asyncio.run(test())
+    except Exception as e:
+        ingestion_state.fail(str(e))
+        logger.error(f"Pipeline failed: {e}")
+        raise

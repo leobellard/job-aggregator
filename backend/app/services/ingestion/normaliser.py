@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import pycountry
 
 from app.core.config import settings
+from app.services.ingestion.geo_filter import FRENCH_COUNTRY_MAP
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +75,10 @@ def parse_location(formatted_places: list) -> tuple[str, str]:
     city = parts[0]
     country_name = parts[-1].strip()  # Last part is the country
 
-    # Look up ISO code using pycountry
+    # Look up ISO code — try French names first, then pycountry (English)
+    if country_name in FRENCH_COUNTRY_MAP:
+        return city, FRENCH_COUNTRY_MAP[country_name]
+
     try:
         country = pycountry.countries.search_fuzzy(country_name)
         if country:
@@ -187,8 +191,10 @@ def normalise_offer(raw: dict) -> dict | None:
 
     # ── Experience ───────────────────────────────────────────────────
     experience = details.get("requiredExperience")
-    if isinstance(experience, float):
+    if isinstance(experience, (int, float)):
         experience = int(experience)
+    else:
+        experience = None
 
     return {
         # Identity

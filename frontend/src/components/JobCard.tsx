@@ -63,13 +63,22 @@ export default function JobCard({
   offer,
   saved,
   onToggleSave,
+  href,
 }: {
   offer: JobOffer;
   saved: boolean;
   onToggleSave: () => void;
+  href?: string;
 }) {
+  const handleClick = href
+    ? () => { window.location.href = href; }
+    : undefined;
+
   return (
-    <article className="group relative flex cursor-pointer flex-col gap-4 rounded-lg border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-l-[3px] hover:border-l-accent hover:pl-4.5 hover:shadow-(--sh-card-hover)">
+    <article
+      onClick={handleClick}
+      className="group relative flex cursor-pointer flex-col gap-4 rounded-lg border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-l-[3px] hover:border-l-accent hover:pl-4.5 hover:shadow-(--sh-card-hover)"
+    >
       {/* Bookmark */}
       <button
         type="button"

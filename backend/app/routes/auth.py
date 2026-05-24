@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
+from app.core.config import settings as app_settings
 from app.core.database import get_db
 from app.core.security import (
     UserRegister,
@@ -19,8 +19,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 _COOKIE_OPTS = {
     "key": "token",
     "httponly": True,
-    "secure": True,
-    "samesite": "strict",
+    "secure": app_settings.app_env == "production",
+    "samesite": "lax",
     "max_age": 3600,
 }
 
@@ -47,7 +47,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
-@limiter.limit(f"{settings.login_rate_limit}/minute")
+@limiter.limit(f"{app_settings.login_rate_limit}/minute")
 def login(request: Request, payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == payload.email).first()
     if not user or not verify_password(payload.password, user.password):
@@ -63,5 +63,14 @@ def logout(response: Response):
 
 
 @router.get("/me")
-def me(current_user: dict = Depends(get_current_user)):
-    return current_user
+def me(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == current_user["user_id"]).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    return {
+        "id": str(user.id),
+        "email": user.email,
+        "role": user.role,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+    }

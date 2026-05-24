@@ -1,9 +1,10 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi.responses import JSONResponse # FastAPI framework used for the creation of API RESTFUL high performance
 from slowapi.errors import RateLimitExceeded # limit the debit thanks to the functionalities
 from app.routes import auth, offers, users, admin
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI, Request, Depends, HTTPException
+from fastapi import FastAPI, Request, HTTPException
 from fastapi_csrf_protect.exceptions import CsrfProtectError
 from prometheus_fastapi_instrumentator import Instrumentator # auto track performance key
 from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
@@ -11,8 +12,16 @@ from app.core.security import SecureHeadersMiddleware, limiter, logger
 from app.middleware.error_handler import global_error_handler
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    from app.models import Offer, User
+    from app.core.database import Base, engine
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
 # instance of App
-app = FastAPI(
+app = FastAPI(lifespan=lifespan,
     title="PLIM Europe",
     version="0.1.0",
     description="API for PLIM Europe job offers platform",
@@ -63,7 +72,8 @@ app.add_middleware(CORSMiddleware,
     allow_headers=["*"],
 )
 
-app.add_middleware(HTTPSRedirectMiddleware)
+if os.environ.get("APP_ENV", "development") == "production":
+    app.add_middleware(HTTPSRedirectMiddleware)
 app.add_middleware(SecureHeadersMiddleware)
 # cet limite se rattachera au FastAPI
 app.state.limiter = limiter

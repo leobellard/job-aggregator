@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { authApi } from '@/lib/api'
 
 const avatars = [
   { initials: 'MS', bg: '#6366F1' },
@@ -34,6 +35,7 @@ type Errors = {
   email?: string
   password?: string
   confirmPassword?: string
+  city?: string
 }
 
 function fieldClass(error?: string) {
@@ -62,9 +64,12 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [city, setCity] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
+  const [apiError, setApiError] = useState('')
+  const [loading, setLoading] = useState(false)
   const [selectedStacks, setSelectedStacks] = useState<string[]>([])
   const [selectedContracts, setSelectedContracts] = useState<string[]>([])
 
@@ -79,16 +84,42 @@ export default function RegisterPage() {
     }
     if (!password) {
       next.password = 'Password is required'
-    } else if (password.length < 8) {
-      next.password = 'Password must be at least 8 characters'
+    } else if (password.length < 12) {
+      next.password = 'Password must be at least 12 characters'
+    } else if (!/[A-Z]/.test(password)) {
+      next.password = 'Password must contain at least one uppercase letter'
+    } else if (!/[0-9]/.test(password)) {
+      next.password = 'Password must contain at least one digit'
+    } else if (!/[@$!%*?&]/.test(password)) {
+      next.password = 'Password must contain at least one special character (@$!%*?&)'
     }
     if (!confirmPassword) {
       next.confirmPassword = 'Please confirm your password'
     } else if (password !== confirmPassword) {
       next.confirmPassword = 'Passwords do not match'
     }
+    if (!city.trim()) next.city = 'City is required'
     setErrors(next)
     return Object.keys(next).length === 0
+  }
+
+  async function handleFinish() {
+    setLoading(true)
+    setApiError('')
+    try {
+      await authApi.register({ firstname, lastname, email, password, city })
+      setStep(3)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Registration failed'
+      if (msg.toLowerCase().includes('email already in use')) {
+        setErrors(p => ({ ...p, email: 'This email is already in use' }))
+        setStep(1)
+      } else {
+        setApiError(msg)
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
   function toggleStack(s: string) {
@@ -120,12 +151,8 @@ export default function RegisterPage() {
         />
 
         <div className="relative z-10 flex flex-col h-full min-h-125">
-          <div className="flex items-center gap-2.5 text-display-s">
-            <span
-              className="inline-flex items-center justify-center text-white w-7 h-7 rounded-lg bg-accent text-sm font-bold"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >D</span>
-            devjobs
+          <div className="text-display-s font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
+            EuroTech
           </div>
 
           <div className="flex-1" />
@@ -261,6 +288,17 @@ export default function RegisterPage() {
                   {errors.confirmPassword && <p className="text-caption text-red-500 m-0">{errors.confirmPassword}</p>}
                 </div>
 
+                <div className="flex flex-col gap-1.5 mb-4">
+                  <label className="uppercase text-caption font-semibold text-muted tracking-[0.06em]">City</label>
+                  <input
+                    name="city" type="text" placeholder="Paris"
+                    value={city}
+                    onChange={e => { setCity(e.target.value); setErrors(p => ({ ...p, city: undefined })) }}
+                    className={fieldClass(errors.city)}
+                  />
+                  {errors.city && <p className="text-caption text-red-500 m-0">{errors.city}</p>}
+                </div>
+
                 <button
                   type="button"
                   onClick={() => { if (validateStep1()) setStep(2) }}
@@ -330,6 +368,8 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
+                {apiError && <p className="text-caption text-red-500 m-0 text-center">{apiError}</p>}
+
                 <div className="flex gap-3 mt-2">
                   <button
                     type="button"
@@ -341,11 +381,12 @@ export default function RegisterPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(3)}
-                    className="text-body-s font-semibold flex items-center justify-center gap-2 h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer transition-colors"
+                    onClick={handleFinish}
+                    disabled={loading}
+                    className="text-body-s font-semibold flex items-center justify-center gap-2 h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     style={{ flex: '0 0 calc(30% - 0.75rem)' }}
                   >
-                    Finish
+                    {loading ? '…' : 'Finish'}
                   </button>
                 </div>
               </div>
@@ -375,10 +416,10 @@ export default function RegisterPage() {
               <p className="m-0 mb-8 text-body text-muted">We found 12 offers matching your profile.</p>
 
               <Link
-                href="/dashboard"
+                href="/login"
                 className="text-body-s font-semibold flex items-center justify-center gap-2 w-full h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer transition-colors no-underline"
               >
-                Open my dashboard →
+                Sign in →
               </Link>
             </div>
           )}

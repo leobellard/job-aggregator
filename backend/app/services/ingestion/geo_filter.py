@@ -8,6 +8,41 @@ logger = logging.getLogger(__name__)
 
 EU_COUNTRIES = set(settings.eu_countries_list)
 
+# WeLoveDevs API returns country names in French — pycountry only handles English
+FRENCH_COUNTRY_MAP: dict[str, str] = {
+    "Allemagne": "DE",
+    "Autriche": "AT",
+    "Belgique": "BE",
+    "Bulgarie": "BG",
+    "Chypre": "CY",
+    "Croatie": "HR",
+    "Danemark": "DK",
+    "Espagne": "ES",
+    "Estonie": "EE",
+    "Finlande": "FI",
+    "France": "FR",
+    "Grèce": "GR",
+    "Hongrie": "HU",
+    "Irlande": "IE",
+    "Italie": "IT",
+    "Lettonie": "LV",
+    "Lituanie": "LT",
+    "Luxembourg": "LU",
+    "Malte": "MT",
+    "Norvège": "NO",
+    "Pays-Bas": "NL",
+    "Pologne": "PL",
+    "Portugal": "PT",
+    "République tchèque": "CZ",
+    "Roumanie": "RO",
+    "Royaume-Uni": "GB",
+    "Slovaquie": "SK",
+    "Slovénie": "SI",
+    "Suède": "SE",
+    "Suisse": "CH",
+    "Tchéquie": "CZ",
+}
+
 
 def extract_country_code(formatted_places: list) -> str | None:
     """
@@ -26,6 +61,9 @@ def extract_country_code(formatted_places: list) -> str | None:
         return None
 
     country_name = parts[-1].strip()
+
+    if country_name in FRENCH_COUNTRY_MAP:
+        return FRENCH_COUNTRY_MAP[country_name]
 
     try:
         matches = pycountry.countries.search_fuzzy(country_name)
