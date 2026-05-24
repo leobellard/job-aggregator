@@ -8,10 +8,10 @@ A full-stack platform that aggregates tech job offers from European job boards, 
 
 | Name | GitHub | Role |
 |------|--------|------|
-| Pornraksa Suksawaeng | PornraksaSuksawaeng | Data Engineering / DevOps |
-| Ilias Dehri | IliasTAKEYOU | Backend / Security |
-| Leo Bellard | Leo bellard | AI / Ingestion |
-| Mathis Monnin | mathis091 | Frontend |
+| Pornraksa Suksawaeng | PornraksaSuksawaeng | Data Engineering / Backend |
+| Ilias Dehri | IliasTAKEYOU | Security / Backend / CI |
+| Leo Bellard | Leo bellard | AI / Frontend |
+| Mathis Monnin | mathis091 | Frontend / Auth |
 
 ---
 

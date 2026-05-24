@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from app.core.database import SessionLocal
@@ -6,6 +7,7 @@ from app.services.ingestion.normaliser import normalise_offers
 from app.services.ingestion.save import save_offers
 from app.services.ingestion.state import ingestion_state
 from app.services.ingestion.welovedevs import WeLoveDevsClient
+from app.services.summarizer import summarize
 
 logger = logging.getLogger(__name__)
 
@@ -27,12 +29,21 @@ async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
         normalised = normalise_offers(eu_offers)
         ingestion_state.log("INFO", f"normalise.complete count={len(normalised)}")
 
+        ingestion_state.log("INFO", "ai_summary.begin generating summaries")
+        for offer in normalised:
+            offer["ai_summary"] = await asyncio.to_thread(
+                summarize,
+                offer.get("description", "")
+            )
+        ingestion_state.log("INFO", "ai_summary.complete summaries generated")
+
         ingestion_state.log("INFO", "db.begin upserting offers")
         db = SessionLocal()
         try:
             save_summary = save_offers(normalised, db)
         finally:
             db.close()
+
         ingestion_state.log(
             "INFO",
             f"db.complete inserted={save_summary['inserted']} updated={save_summary['updated']}"
