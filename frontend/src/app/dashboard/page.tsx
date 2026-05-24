@@ -1,7 +1,11 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { CompactJobCard, type CompactOffer } from "@/components/dashboard/CompactJobCard";
 import { LineChart } from '@mui/x-charts/LineChart';
 import { TrendingUp, Sparkles } from "lucide-react";
+import { authApi } from "@/lib/api";
 
 const data = [12, 18, 24, 38, 45, 52, 68, 85, 102];
 
@@ -60,9 +64,13 @@ const RECOMMENDED_OFFERS: CompactOffer[] = [
   },
 ];
 
-const user = { name: "Mathis" };
-
 export default function Dashboard() {
+  const [firstName, setFirstName] = useState<string | null>(null);
+
+  useEffect(() => {
+    authApi.me().then(u => setFirstName(u.first_name ?? u.email)).catch(() => {});
+  }, []);
+
   return (
     <main className="flex-1 bg-background">
       <div className="px-10 py-8 max-w-[1580px] mx-auto flex flex-col gap-5">
@@ -74,7 +82,7 @@ export default function Dashboard() {
           }}
         >
           <div>
-            <h2 className="text-display-s m-0 mb-1.5">Hello {user.name} !</h2>
+            <h2 className="text-display-s m-0 mb-1.5">Hello {firstName ?? "…"} !</h2>
             <p className="text-body m-0" style={{ opacity: 0.85 }}>
               Here's a snapshot of the market matching your profile.
             </p>

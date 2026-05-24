@@ -171,8 +171,10 @@ export default function JobsPage() {
 
   const [apiOffers, setApiOffers] = useState<(JobOffer & { _apiId: string })[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const PAGE_SIZE = 50;
 
   const toggleSet = (set: Set<string>, value: string): Set<string> => {
     const next = new Set(set);
@@ -189,6 +191,7 @@ export default function JobsPage() {
     setSalaryMin(0);
     setSalaryMax(SALARY_MAX_BOUND);
     setQ("");
+    setPage(0);
   };
 
   const hasFilters =
@@ -201,7 +204,7 @@ export default function JobsPage() {
     setLoading(true);
     setError(null);
     try {
-      const params: OffersParams = { size: 50 };
+      const params: OffersParams = { size: PAGE_SIZE, page };
       if (q.trim()) params.q = q.trim();
       if (countries.size > 0) params.countries = [...countries].map(f => f.toUpperCase()).join(",");
       if (contracts.size > 0) {
@@ -249,7 +252,9 @@ export default function JobsPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, contracts, remotes, countries, euPermitFree, selectedStack, salaryMin, salaryMax, sort]);
+  }, [q, contracts, remotes, countries, euPermitFree, selectedStack, salaryMin, salaryMax, sort, page, PAGE_SIZE]);
+
+  useEffect(() => { setPage(0); }, [q, contracts, remotes, countries, euPermitFree, selectedStack, salaryMin, salaryMax, sort]);
 
   useEffect(() => {
     fetchOffers();
@@ -391,8 +396,8 @@ export default function JobsPage() {
           {/* Results bar */}
           <div className="mb-5 flex items-center justify-between">
             <p className="m-0 font-sans text-[13px] text-muted">
-              <strong className="font-bold text-foreground">{loading ? "…" : apiOffers.length}</strong>{" "}
-              offer{apiOffers.length !== 1 ? "s" : ""} found
+              <strong className="font-bold text-foreground">{loading ? "…" : total}</strong>{" "}
+              offer{total !== 1 ? "s" : ""} found
             </p>
             <div className="flex items-center gap-2.5">
               <select value={sort} onChange={(e) => setSort(e.target.value)}
@@ -451,17 +456,40 @@ export default function JobsPage() {
 
           {/* Cards */}
           {!loading && !error && apiOffers.length > 0 && (
-            <div className={view === "grid" ? "grid grid-cols-1 gap-5 xl:grid-cols-2" : "flex flex-col gap-4"}>
-              {apiOffers.map((offer) => (
-                <JobCard
-                  key={offer._apiId}
-                  offer={offer}
-                  saved={false}
-                  onToggleSave={() => {}}
-                  href={`/jobs/${offer._apiId}`}
-                />
-              ))}
-            </div>
+            <>
+              <div className={view === "grid" ? "grid grid-cols-1 gap-5 xl:grid-cols-2" : "flex flex-col gap-4"}>
+                {apiOffers.map((offer) => (
+                  <JobCard
+                    key={offer._apiId}
+                    offer={offer}
+                    saved={false}
+                    onToggleSave={() => {}}
+                    href={`/jobs/${offer._apiId}`}
+                  />
+                ))}
+              </div>
+
+              {/* Pagination */}
+              <div className="mt-8 flex items-center justify-between">
+                <button
+                  onClick={() => setPage(p => Math.max(0, p - 1))}
+                  disabled={page === 0}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 font-sans text-[13px] font-semibold text-foreground transition-colors hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  ← Previous
+                </button>
+                <span className="font-sans text-[13px] text-muted">
+                  Page <strong className="text-foreground">{page + 1}</strong> / {Math.ceil(total / PAGE_SIZE) || 1}
+                </span>
+                <button
+                  onClick={() => setPage(p => p + 1)}
+                  disabled={(page + 1) * PAGE_SIZE >= total}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 font-sans text-[13px] font-semibold text-foreground transition-colors hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Next →
+                </button>
+              </div>
+            </>
           )}
         </div>
       </div>

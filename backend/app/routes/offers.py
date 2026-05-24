@@ -54,7 +54,7 @@ def list_offers(
 
     if stack:
         for tech in [s.strip() for s in stack.split(",")]:
-            query = query.filter(Offer.tech_stack.contains([tech]))
+            query = query.filter(Offer.tech_stack.any(tech))
 
     total = query.count()
     offers = (

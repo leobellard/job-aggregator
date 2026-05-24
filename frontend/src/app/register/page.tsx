@@ -86,6 +86,12 @@ export default function RegisterPage() {
       next.password = 'Password is required'
     } else if (password.length < 12) {
       next.password = 'Password must be at least 12 characters'
+    } else if (!/[A-Z]/.test(password)) {
+      next.password = 'Password must contain at least one uppercase letter'
+    } else if (!/[0-9]/.test(password)) {
+      next.password = 'Password must contain at least one digit'
+    } else if (!/[@$!%*?&]/.test(password)) {
+      next.password = 'Password must contain at least one special character (@$!%*?&)'
     }
     if (!confirmPassword) {
       next.confirmPassword = 'Please confirm your password'
@@ -104,7 +110,13 @@ export default function RegisterPage() {
       await authApi.register({ firstname, lastname, email, password, city })
       setStep(3)
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : 'Registration failed')
+      const msg = err instanceof Error ? err.message : 'Registration failed'
+      if (msg.toLowerCase().includes('email already in use')) {
+        setErrors(p => ({ ...p, email: 'This email is already in use' }))
+        setStep(1)
+      } else {
+        setApiError(msg)
+      }
     } finally {
       setLoading(false)
     }
@@ -139,12 +151,8 @@ export default function RegisterPage() {
         />
 
         <div className="relative z-10 flex flex-col h-full min-h-125">
-          <div className="flex items-center gap-2.5 text-display-s">
-            <span
-              className="inline-flex items-center justify-center text-white w-7 h-7 rounded-lg bg-accent text-sm font-bold"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >D</span>
-            devjobs
+          <div className="text-display-s font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
+            EuroTech
           </div>
 
           <div className="flex-1" />
@@ -408,10 +416,10 @@ export default function RegisterPage() {
               <p className="m-0 mb-8 text-body text-muted">We found 12 offers matching your profile.</p>
 
               <Link
-                href="/jobs"
+                href="/login"
                 className="text-body-s font-semibold flex items-center justify-center gap-2 w-full h-10 border-none rounded-full bg-accent hover:bg-accent-hover text-white cursor-pointer transition-colors no-underline"
               >
-                Browse jobs →
+                Sign in →
               </Link>
             </div>
           )}

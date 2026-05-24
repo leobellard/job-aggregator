@@ -1,9 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { authApi } from '@/lib/api'
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  )
+}
 
 const avatars = [
   { initials: 'MS', bg: '#6366F1' },
@@ -25,8 +33,8 @@ function EyeIcon({ open }: { open: boolean }) {
   )
 }
 
-export default function LoginPage() {
-  const router = useRouter()
+function LoginForm() {
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
   const [password, setPassword] = useState('')
@@ -53,7 +61,8 @@ export default function LoginPage() {
     setApiError('')
     try {
       await authApi.login({ email, password })
-      router.push('/jobs')
+      const redirect = searchParams.get('redirect') ?? '/jobs'
+      window.location.href = redirect
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Login failed')
     } finally {
@@ -80,12 +89,8 @@ export default function LoginPage() {
         />
 
         <div className="relative z-10 flex flex-col h-full min-h-125">
-          <div className="flex items-center gap-2.5 text-display-s">
-            <span
-              className="inline-flex items-center justify-center text-white w-7 h-7 rounded-lg bg-accent text-sm font-bold"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >D</span>
-            devjobs
+          <div className="text-display-s font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
+            EuroTech
           </div>
 
           <div className="flex-1" />

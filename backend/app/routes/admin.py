@@ -6,8 +6,14 @@ from app.core.security import require_admin
 from app.models.offer import Offer
 from app.models.user import User
 from app.services.ingestion.pipeline import run_ingestion_pipeline
+from app.services.ingestion.state import ingestion_state
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+@router.get("/ingestion/status")
+async def ingestion_status(_: None = Depends(require_admin)):
+    return ingestion_state.to_status()
 
 
 @router.post("/ingest", status_code=202)
@@ -47,6 +53,26 @@ async def moderate_offer(
         "offer_id": offer_id,
         "is_active": is_active,
     }
+
+
+@router.get("/offers")
+async def list_all_offers(
+    page: int = 0,
+    size: int = 20,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_admin),
+):
+    """Returns all offers including inactive ones. Admin only."""
+    from app.schemas.offers import OffersPageResponse
+    total = db.query(Offer).count()
+    offers = (
+        db.query(Offer)
+        .order_by(Offer.posted_at.desc())
+        .offset(page * size)
+        .limit(size)
+        .all()
+    )
+    return OffersPageResponse(total=total, page=page, size=size, offers=offers)
 
 
 @router.get("/users")

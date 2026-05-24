@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
+import { authApi } from "@/lib/api";
+import type { User } from "@/lib/types";
 
 const NAV_LINKS = [
   { href: "/jobs", label: "Offers" },
@@ -53,10 +55,21 @@ const AUTH_ROUTES = ["/login", "/register"];
 export default function Navbar() {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
+
+  useEffect(() => {
+    authApi.me().then(setUser).catch(() => setUser(null));
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    await authApi.logout();
+    setUser(null);
+    window.location.href = "/";
+  };
 
   if (AUTH_ROUTES.includes(pathname)) return null;
 
@@ -79,13 +92,18 @@ export default function Navbar() {
             </NavLink>
           );
         })}
+        {user?.role === "admin" && (
+          <NavLink href="/admin" active={pathname === "/admin"}>
+            Admin
+          </NavLink>
+        )}
       </nav>
 
       <div className="flex gap-2 items-center">
         <div className="inline-flex rounded-full bg-alt p-0.75">
           <button
             className="
-              rounded-full border-0 bg-surface px-3 py-1.5 text-[13px] font-semibold 
+              rounded-full border-0 bg-surface px-3 py-1.5 text-[13px] font-semibold
               leading-none text-text shadow-[0_1px_3px_rgba(0,0,0,0.08)]
             "
           >
@@ -94,7 +112,7 @@ export default function Navbar() {
           <button
             disabled
             className="
-              rounded-full border-0 bg-transparent px-3 py-1.5 text-[13px] font-semibold 
+              rounded-full border-0 bg-transparent px-3 py-1.5 text-[13px] font-semibold
               leading-none text-muted opacity-50 cursor-not-allowed
             "
           >
@@ -111,13 +129,25 @@ export default function Navbar() {
           {dark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
 
-
-        <AuthLink href="/login" variant="outline">
-          Sign In
-        </AuthLink>
-        <AuthLink href="/register" variant="filled">
-          Register
-        </AuthLink>
+        {user ? (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleLogout}
+              className="inline-flex h-10 items-center justify-center rounded-full px-4 text-[13px] font-semibold border border-border text-foreground hover:bg-background hover:border-muted transition-all duration-150 cursor-pointer bg-transparent"
+            >
+              Logout
+            </button>
+          </div>
+        ) : (
+          <>
+            <AuthLink href="/login" variant="outline">
+              Sign In
+            </AuthLink>
+            <AuthLink href="/register" variant="filled">
+              Register
+            </AuthLink>
+          </>
+        )}
       </div>
     </header>
   );
