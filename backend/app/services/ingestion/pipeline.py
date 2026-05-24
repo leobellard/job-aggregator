@@ -31,10 +31,9 @@ async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
     normalised = normalise_offers(eu_offers)
     logger.info(f"Step 3 complete - {len(normalised)} offer normalised")
 
-    # NOTE: It will add ai summary to each offer. Remove # when summarization is ready.
-    # for offer in normalised:
-    #     offer["ai_summary"] = await asyncio.to_thread(summarize, offer.get("description", ""))
-    # logger.info(f"Step 4 complete - summaries generated")
+    for offer in normalised:
+        offer["ai_summary"] = await asyncio.to_thread(summarize, offer.get("description", ""))
+    logger.info(f"Step 4 complete - summaries generated")
 
     summary = {
         "raw_fetched": len(raw_offers),
