@@ -22,18 +22,17 @@ def summarize(text: str) -> str:
     if not text or not text.strip():
         return ""
 
-    inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
+    inputs = tokenizer(text, return_tensors="pt", max_length=80, truncation=True)
 
-    with torch.no_grad():
-        outputs = model.generate(
-            inputs["input_ids"],
-            attention_mask=inputs["attention_mask"],
-            max_new_tokens=13,
-            min_length=7,
-            num_beams=4,
-            length_penalty=1.2,
-            early_stopping=True,
-        )
+    outputs = model.generate(
+        inputs["input_ids"],
+        attention_mask=inputs["attention_mask"],
+        max_new_tokens=15,
+        min_length=7,
+        num_beams=4,
+        length_penalty=1.2,
+        early_stopping=True,
+    )
 
     return tokenizer.decode(outputs[0], skip_special_tokens=True)
 
@@ -46,7 +45,6 @@ def summarize(text: str) -> str:
 # ]
 
 # def _test_models(text: str) -> None:
-#     global tokenizer, model
 
 #     for name in ALL_MODELS:
 #         print("\n" + "=" * 50)
@@ -73,5 +71,6 @@ if __name__ == "__main__":
         "We offer a competitive salary, full remote flexibility, and 35 days of paid leave per year. "
         "Our stack: Python, FastAPI, PostgreSQL, Redis, Docker, Kubernetes, GitHub Actions."
     )
+    init_model()
     result = summarize(sample)
     print(f"\nSummary ({len(result)} chars): {result}")
