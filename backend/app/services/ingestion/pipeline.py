@@ -1,8 +1,10 @@
+import asyncio
 import logging
 
 from app.services.ingestion.geo_filter import filter_eu_offers
 from app.services.ingestion.normaliser import normalise_offers
 from app.services.ingestion.welovedevs import WeLoveDevsClient
+from app.services.summarizer import summarize
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +15,8 @@ async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
     1 Fetch raw offers from WeLoveDevs
     2 Filter to EU only
     3 Normalise all fields
-    4 Return results
+    4 Summarize descriptions with local AI model
+    5 Return results
     """
 
     logger.info("Starting ingestion pipeline...")
@@ -27,6 +30,10 @@ async def run_ingestion_pipeline(max_pages: int = 10) -> dict:
 
     normalised = normalise_offers(eu_offers)
     logger.info(f"Step 3 complete - {len(normalised)} offer normalised")
+
+    for offer in normalised:
+        offer["ai_summary"] = await asyncio.to_thread(summarize, offer.get("description", ""))
+    logger.info(f"Step 4 complete - summaries generated")
 
     summary = {
         "raw_fetched": len(raw_offers),
