@@ -1,4 +1,3 @@
-import torch
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
 # Change this to switch the model used by summarize()
