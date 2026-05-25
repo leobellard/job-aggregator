@@ -3,7 +3,9 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    HF_HOME=/app/.cache/huggingface \
+    TRANSFORMERS_CACHE=/app/.cache/huggingface
 
 WORKDIR /app
 
@@ -19,7 +21,15 @@ RUN python3.11 -m venv /app/.venv && \
 COPY . .
 
 RUN groupadd --system appgroup && useradd --system --gid appgroup appuser \
-    && mkdir -p /app/logs && chown -R appuser:appgroup /app/logs
+    && mkdir -p /app/logs /app/.cache/huggingface \
+    && chown -R appuser:appgroup /app/logs /app/.cache/huggingface
+
+# Télécharger le modèle au build (pas au runtime)
+RUN /app/.venv/bin/python -c "\
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM; \
+AutoTokenizer.from_pretrained('google/flan-t5-small'); \
+AutoModelForSeq2SeqLM.from_pretrained('google/flan-t5-small')"
+
 USER appuser
 
 EXPOSE 8000

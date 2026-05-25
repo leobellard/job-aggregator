@@ -16,7 +16,9 @@ from app.middleware.error_handler import global_error_handler
 async def lifespan(app: FastAPI):
     from app.models import Offer, User
     from app.core.database import Base, engine
+    from app.services.summarizer import init_model
     Base.metadata.create_all(bind=engine)
+    init_model()
     yield
 
 
@@ -112,13 +114,6 @@ app.include_router(users.router)
 app.include_router(admin.router)
 
 
-@app.lifespan("startup")
-def init_db():
-    from app.models import Offer, User
-    from app.core.database import Base, engine
-    from app.services.summarizer import init_model
-    Base.metadata.create_all(bind=engine)
-    init_model()
 
 @app.get("/health", responses={200: {"description": "Service opérationnel"}})
 def health():

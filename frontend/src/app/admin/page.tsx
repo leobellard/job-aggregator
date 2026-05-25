@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import LiveDot from "@/components/LiveDot";
 import { authApi } from "@/lib/api";
 
-type Tab = "offers" | "users" | "ingestion" | "logs";
+type Tab = "offers" | "users" | "ingestion";
 
 interface LogEntry {
   ts: string;
@@ -41,14 +41,12 @@ const NAV_ITEMS: [Tab, string, string][] = [
   ["offers",    "📋", "Offers"],
   ["users",     "👥", "Users"],
   ["ingestion", "⚙",  "Ingestion"],
-  ["logs",      "📜", "Logs"],
 ];
 
 const TAB_LABELS: Record<Tab, string> = {
   offers:    "Offers",
   users:     "Users",
   ingestion: "Ingestion",
-  logs:      "Logs",
 };
 
 // ── Atoms ──────────────────────────────────────────────────────────────────
@@ -468,7 +466,6 @@ export default function AdminPage() {
         {tab === "offers" && <OffersTable />}
         {tab === "users" && <UsersTable />}
         {tab === "ingestion" && <IngestionTab />}
-        {tab === "logs" && <Terminal logs={INITIAL_LOGS} heightClass="h-[400px]" />}
       </main>
     </div>
   );
